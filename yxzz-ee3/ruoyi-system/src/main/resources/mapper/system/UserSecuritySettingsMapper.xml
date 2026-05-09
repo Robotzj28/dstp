@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserSecuritySettingsMapper">
+    
+    <resultMap type="UserSecuritySettings" id="UserSecuritySettingsResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="twoFactorEnabled"    column="two_factor_enabled"    />
+        <result property="twoFactorSecret"    column="two_factor_secret"    />
+        <result property="passwordUpdateRemind"    column="password_update_remind"    />
+        <result property="loginAlert"    column="login_alert"    />
+        <result property="securityQuestion1"    column="security_question_1"    />
+        <result property="securityAnswer1"    column="security_answer_1"    />
+        <result property="securityQuestion2"    column="security_question_2"    />
+        <result property="securityAnswer2"    column="security_answer_2"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUserSecuritySettingsVo">
+        select id, user_id, two_factor_enabled, two_factor_secret, password_update_remind, login_alert, security_question_1, security_answer_1, security_question_2, security_answer_2, create_time, update_time from user_security_settings
+    </sql>
+
+    <select id="selectUserSecuritySettingsById" parameterType="Long" resultMap="UserSecuritySettingsResult">
+        <include refid="selectUserSecuritySettingsVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="UserSecuritySettingsResult">
+        <include refid="selectUserSecuritySettingsVo"/>
+        where user_id = #{userId}
+    </select>
+
+    <insert id="insertUserSecuritySettings" parameterType="UserSecuritySettings" useGeneratedKeys="true" keyProperty="id">
+        insert into user_security_settings
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="twoFactorEnabled != null">two_factor_enabled,</if>
+            <if test="twoFactorSecret != null">two_factor_secret,</if>
+            <if test="passwordUpdateRemind != null">password_update_remind,</if>
+            <if test="loginAlert != null">login_alert,</if>
+            <if test="securityQuestion1 != null">security_question_1,</if>
+            <if test="securityAnswer1 != null">security_answer_1,</if>
+            <if test="securityQuestion2 != null">security_question_2,</if>
+            <if test="securityAnswer2 != null">security_answer_2,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="twoFactorEnabled != null">#{twoFactorEnabled},</if>
+            <if test="twoFactorSecret != null">#{twoFactorSecret},</if>
+            <if test="passwordUpdateRemind != null">#{passwordUpdateRemind},</if>
+            <if test="loginAlert != null">#{loginAlert},</if>
+            <if test="securityQuestion1 != null">#{securityQuestion1},</if>
+            <if test="securityAnswer1 != null">#{securityAnswer1},</if>
+            <if test="securityQuestion2 != null">#{securityQuestion2},</if>
+            <if test="securityAnswer2 != null">#{securityAnswer2},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserSecuritySettings" parameterType="UserSecuritySettings">
+        update user_security_settings
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="twoFactorEnabled != null">two_factor_enabled = #{twoFactorEnabled},</if>
+            <if test="twoFactorSecret != null">two_factor_secret = #{twoFactorSecret},</if>
+            <if test="passwordUpdateRemind != null">password_update_remind = #{passwordUpdateRemind},</if>
+            <if test="loginAlert != null">login_alert = #{loginAlert},</if>
+            <if test="securityQuestion1 != null">security_question_1 = #{securityQuestion1},</if>
+            <if test="securityAnswer1 != null">security_answer_1 = #{securityAnswer1},</if>
+            <if test="securityQuestion2 != null">security_question_2 = #{securityQuestion2},</if>
+            <if test="securityAnswer2 != null">security_answer_2 = #{securityAnswer2},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserSecuritySettingsById" parameterType="Long">
+        delete from user_security_settings where id = #{id}
+    </delete>
+
+    <delete id="deleteUserSecuritySettingsByIds" parameterType="String">
+        delete from user_security_settings where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

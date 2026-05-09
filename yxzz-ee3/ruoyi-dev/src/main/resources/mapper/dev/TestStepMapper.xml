@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TestStepMapper">
+    
+    <resultMap type="TestStep" id="TestStepResult">
+        <result property="id"    column="id"    />
+        <result property="testCaseId"    column="test_case_id"    />
+        <result property="stepNumber"    column="step_number"    />
+        <result property="action"    column="action"    />
+        <result property="expected"    column="expected"    />
+        <result property="actual"    column="actual"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectTestStepVo">
+        select id, test_case_id, step_number, action, expected, actual, create_time, update_time 
+        from test_steps
+    </sql>
+
+    <select id="selectTestStepList" parameterType="TestStep" resultMap="TestStepResult">
+        <include refid="selectTestStepVo"/>
+        <where>
+            <if test="testCaseId != null"> and test_case_id = #{testCaseId}</if>
+            <if test="stepNumber != null"> and step_number = #{stepNumber}</if>
+            <if test="action != null and action != ''"> and action like concat('%', #{action}, '%')</if>
+            <if test="expected != null and expected != ''"> and expected like concat('%', #{expected}, '%')</if>
+            <if test="actual != null and actual != ''"> and actual like concat('%', #{actual}, '%')</if>
+        </where>
+        order by step_number asc
+    </select>
+
+    <select id="selectTestStepsByTestCaseId" parameterType="Long" resultMap="TestStepResult">
+        <include refid="selectTestStepVo"/>
+        where test_case_id = #{testCaseId}
+        order by step_number asc
+    </select>
+    
+    <select id="selectTestStepById" parameterType="Long" resultMap="TestStepResult">
+        <include refid="selectTestStepVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertTestStep" parameterType="TestStep" useGeneratedKeys="true" keyProperty="id">
+        insert into test_steps
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="testCaseId != null">test_case_id,</if>
+            <if test="stepNumber != null">step_number,</if>
+            <if test="action != null and action != ''">action,</if>
+            <if test="expected != null and expected != ''">expected,</if>
+            <if test="actual != null">actual,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="testCaseId != null">#{testCaseId},</if>
+            <if test="stepNumber != null">#{stepNumber},</if>
+            <if test="action != null and action != ''">#{action},</if>
+            <if test="expected != null and expected != ''">#{expected},</if>
+            <if test="actual != null">#{actual},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertTestSteps" parameterType="java.util.List">
+        insert into test_steps (test_case_id, step_number, action, expected, actual, create_time, update_time)
+        values
+        <foreach collection="testSteps" item="testStep" separator=",">
+            (#{testStep.testCaseId}, #{testStep.stepNumber}, #{testStep.action}, #{testStep.expected}, 
+             #{testStep.actual}, #{testStep.createTime}, #{testStep.updateTime})
+        </foreach>
+    </insert>
+
+    <update id="updateTestStep" parameterType="TestStep">
+        update test_steps
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="testCaseId != null">test_case_id = #{testCaseId},</if>
+            <if test="stepNumber != null">step_number = #{stepNumber},</if>
+            <if test="action != null and action != ''">action = #{action},</if>
+            <if test="expected != null and expected != ''">expected = #{expected},</if>
+            <if test="actual != null">actual = #{actual},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTestStepById" parameterType="Long">
+        delete from test_steps where id = #{id}
+    </delete>
+
+    <delete id="deleteTestStepByIds" parameterType="String">
+        delete from test_steps where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteTestStepsByTestCaseId" parameterType="Long">
+        delete from test_steps where test_case_id = #{testCaseId}
+    </delete>
+
+</mapper>

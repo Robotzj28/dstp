@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectPaymentInfoMapper">
+
+    <resultMap id="ProjectPaymentInfoResult" type="com.ruoyi.dev.domain.ProjectPaymentInfo">
+        <id property="id" column="id" />
+        <result property="applicationId" column="application_id" />
+        <result property="paymentMethod" column="payment_method" />
+        <result property="totalAmount" column="total_amount" />
+        <result property="paymentDate" column="payment_date" />
+        <result property="invoiceType" column="invoice_type" />
+        <result property="taxRate" column="tax_rate" />
+        <result property="invoiceContent" column="invoice_content" />
+        <result property="remarks" column="remarks" />
+        <result property="responsiblePerson" column="responsible_person" />
+        <result property="latestPaymentDate" column="latest_payment_date" />
+        <result property="completionPeriod" column="completion_period" />
+        <result property="periodUnit" column="period_unit" />
+        <result property="remark" column="remark" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUserId" column="update_user_id" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectProjectPaymentInfoVo">
+        select id, application_id, payment_method, total_amount, payment_date, invoice_type, tax_rate, invoice_content, remarks, responsible_person, latest_payment_date, completion_period, period_unit, remark, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time from project_payment_info
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectPaymentInfoResult">
+        <include refid="selectProjectPaymentInfoVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectPaymentInfo" resultMap="ProjectPaymentInfoResult">
+        <include refid="selectProjectPaymentInfoVo" />
+        where del_flag = '0'
+        <if test="applicationId != null">
+            AND application_id = #{applicationId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectPaymentInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into project_payment_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">application_id,</if>
+            <if test="paymentMethod != null and paymentMethod != ''">payment_method,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="paymentDate != null">payment_date,</if>
+            <if test="invoiceType != null and invoiceType != ''">invoice_type,</if>
+            <if test="taxRate != null and taxRate != ''">tax_rate,</if>
+            <if test="invoiceContent != null and invoiceContent != ''">invoice_content,</if>
+            <if test="remarks != null and remarks != ''">remarks,</if>
+            <if test="responsiblePerson != null and responsiblePerson != ''">responsible_person,</if>
+            <if test="latestPaymentDate != null">latest_payment_date,</if>
+            <if test="completionPeriod != null and completionPeriod != ''">completion_period,</if>
+            <if test="periodUnit != null and periodUnit != ''">period_unit,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="paymentMethod != null and paymentMethod != ''">#{paymentMethod},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="paymentDate != null">#{paymentDate},</if>
+            <if test="invoiceType != null and invoiceType != ''">#{invoiceType},</if>
+            <if test="taxRate != null and taxRate != ''">#{taxRate},</if>
+            <if test="invoiceContent != null and invoiceContent != ''">#{invoiceContent},</if>
+            <if test="remarks != null and remarks != ''">#{remarks},</if>
+            <if test="responsiblePerson != null and responsiblePerson != ''">#{responsiblePerson},</if>
+            <if test="latestPaymentDate != null">#{latestPaymentDate},</if>
+            <if test="completionPeriod != null and completionPeriod != ''">#{completionPeriod},</if>
+            <if test="periodUnit != null and periodUnit != ''">#{periodUnit},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateUserId != null and updateUserId != ''">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectPaymentInfo">
+        update project_payment_info
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="paymentMethod != null and paymentMethod != ''">payment_method = #{paymentMethod},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="paymentDate != null">payment_date = #{paymentDate},</if>
+            <if test="invoiceType != null and invoiceType != ''">invoice_type = #{invoiceType},</if>
+            <if test="taxRate != null and taxRate != ''">tax_rate = #{taxRate},</if>
+            <if test="invoiceContent != null and invoiceContent != ''">invoice_content = #{invoiceContent},</if>
+            <if test="remarks != null and remarks != ''">remarks = #{remarks},</if>
+            <if test="responsiblePerson != null and responsiblePerson != ''">responsible_person = #{responsiblePerson},</if>
+            <if test="latestPaymentDate != null">latest_payment_date = #{latestPaymentDate},</if>
+            <if test="completionPeriod != null and completionPeriod != ''">completion_period = #{completionPeriod},</if>
+            <if test="periodUnit != null and periodUnit != ''">period_unit = #{periodUnit},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        update project_payment_info set del_flag = '1' where id = #{id}
+    </delete>
+
+</mapper>

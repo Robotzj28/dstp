@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectContractInfoMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectContractInfo" id="ProjectContractInfoResult">
+        <id     property="id"           column="id"           />
+        <result property="applicationId" column="application_id" />
+        <result property="name"         column="name"         />
+        <result property="contractNo"   column="contract_no"   />
+        <result property="type"         column="type"         />
+        <result property="amount"       column="amount"       />
+        <result property="softwareAmount" column="software_amount" />
+        <result property="signDate"     column="sign_date"     />
+        <result property="duration"     column="duration"     />
+        <result property="durationUnit" column="duration_unit" />
+        <result property="summary"      column="summary"      />
+        <result property="templateId"   column="template_id"   />
+        <result property="createBy"     column="create_by"     />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateUserId" column="update_user_id" />
+        <result property="updateTime"   column="update_time"   />
+        <result property="remark"       column="remark"       />
+        <result property="delFlag"      column="del_flag"      />
+        <!-- 关联对象 -->
+        <association property="partyA" javaType="com.ruoyi.dev.domain.ProjectContractParty">
+            <id property="id" column="party_a_id" />
+            <result property="name" column="party_a_name" />
+            <result property="contactPerson" column="party_a_contact_person" />
+            <result property="contactPhone" column="party_a_contact_phone" />
+        </association>
+        <association property="partyB" javaType="com.ruoyi.dev.domain.ProjectContractParty">
+            <id property="id" column="party_b_id" />
+            <result property="name" column="party_b_name" />
+            <result property="contactPerson" column="party_b_contact_person" />
+            <result property="contactPhone" column="party_b_contact_phone" />
+        </association>
+        <!-- 关联列表 -->
+        <collection property="files" ofType="com.ruoyi.dev.domain.ProjectContractFile">
+            <id property="id" column="file_id" />
+            <result property="contractId" column="contract_id" />
+            <result property="fileName" column="file_name" />
+            <result property="fileType" column="file_type" />
+            <result property="fileSize" column="file_size" />
+            <result property="filePath" column="file_path" />
+            <result property="createBy" column="file_create_by" />
+            <result property="createTime" column="file_create_time" />
+        </collection>
+    </resultMap>
+    
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.ruoyi.dev.domain.ProjectContractInfo">
+        <id     property="id"           column="id"           />
+        <result property="applicationId" column="application_id" />
+        <result property="name"         column="name"         />
+        <result property="contractNo"   column="contract_no"   />
+        <result property="type"         column="type"         />
+        <result property="amount"       column="amount"       />
+        <result property="softwareAmount" column="software_amount" />
+        <result property="signDate"     column="sign_date"     />
+        <result property="duration"     column="duration"     />
+        <result property="durationUnit" column="duration_unit" />
+        <result property="summary"      column="summary"      />
+        <result property="templateId"   column="template_id"   />
+        <result property="createBy"     column="create_by"     />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateUserId" column="update_user_id" />
+        <result property="updateTime"   column="update_time"   />
+        <result property="remark"       column="remark"       />
+        <result property="delFlag"      column="del_flag"      />
+    </resultMap>
+    
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, application_id, name, contract_no, type, amount, software_amount, sign_date, duration, duration_unit, 
+        summary, template_id, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark, del_flag
+    </sql>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from project_contract_info
+        where id = #{id}
+    </select>
+    
+    <!-- 查询列表 -->
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectContractInfo" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from project_contract_info
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="applicationId != null">
+                and application_id = #{applicationId}
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="contractNo != null and contractNo != ''">
+                and contract_no = #{contractNo}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="delFlag != null">
+                and del_flag = #{delFlag}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 根据立项申请ID查询 -->
+    <select id="selectByApplicationId" parameterType="Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from project_contract_info
+        where application_id = #{applicationId}
+        and del_flag = 0
+    </select>
+    
+    <!-- 统计数量 -->
+    <select id="selectCount" resultType="java.lang.Integer">
+        select count(1)
+        from project_contract_info
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectContractInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into project_contract_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">application_id,</if>
+            <if test="name != null">name,</if>
+            <if test="contractNo != null">contract_no,</if>
+            <if test="type != null">type,</if>
+            <if test="amount != null">amount,</if>
+            <if test="softwareAmount != null">software_amount,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="duration != null">duration,</if>
+            <if test="durationUnit != null">duration_unit,</if>
+            <if test="summary != null">summary,</if>
+            <if test="templateId != null">template_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="contractNo != null">#{contractNo},</if>
+            <if test="type != null">#{type},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="softwareAmount != null">#{softwareAmount},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="durationUnit != null">#{durationUnit},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="templateId != null">#{templateId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+    
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectContractInfo">
+        update project_contract_info
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="contractNo != null">contract_no = #{contractNo},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="softwareAmount != null">software_amount = #{softwareAmount},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="durationUnit != null">duration_unit = #{durationUnit},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <!-- 删除 -->
+    <delete id="deleteById">
+        delete from project_contract_info where id = #{id}
+    </delete>
+    
+    <!-- 根据立项申请ID查询合同信息 -->
+    <select id="getContractInfoByApplicationId" resultMap="ProjectContractInfoResult">
+        select
+        <include refid="Base_Column_List" />
+        from project_contract_info
+        where application_id = #{applicationId} and del_flag = '0'
+    </select>
+</mapper>

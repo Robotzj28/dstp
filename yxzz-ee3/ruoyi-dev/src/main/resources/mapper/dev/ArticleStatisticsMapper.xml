@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ArticleStatisticsMapper">
+    
+    <resultMap type="ArticleStatistics" id="ArticleStatisticsResult">
+        <result property="id"              column="id"              />
+        <result property="articleId"       column="article_id"      />
+        <result property="statDate"        column="stat_date"       />
+        <result property="views"           column="views"           />
+        <result property="uniqueViews"     column="unique_views"    />
+        <result property="likes"           column="likes"           />
+        <result property="comments"        column="comments"        />
+        <result property="shares"          column="shares"          />
+        <result property="avgReadTime"     column="avg_read_time"   />
+        <result property="bounceRate"      column="bounce_rate"     />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+        <result property="remark"          column="remark"          />
+    </resultMap>
+
+    <sql id="selectArticleStatisticsVo">
+        select id, article_id, stat_date, views, unique_views, likes, comments, shares, 
+               avg_read_time, bounce_rate, create_by, create_time, update_by, update_time, remark 
+        from article_statistics
+    </sql>
+
+    <select id="selectArticleStatisticsList" parameterType="ArticleStatistics" resultMap="ArticleStatisticsResult">
+        <include refid="selectArticleStatisticsVo"/>
+        <where>  
+            <if test="articleId != null and articleId != ''"> and article_id = #{articleId}</if>
+            <if test="statDate != null"> and stat_date = #{statDate}</if>
+        </where>
+        order by stat_date desc
+    </select>
+
+    <select id="selectByArticleIdAndDate" resultMap="ArticleStatisticsResult">
+        <include refid="selectArticleStatisticsVo"/>
+        where article_id = #{articleId} and stat_date = #{statDate}
+    </select>
+    
+    <select id="selectArticleStatisticsById" parameterType="Long" resultMap="ArticleStatisticsResult">
+        <include refid="selectArticleStatisticsVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertArticleStatistics" parameterType="ArticleStatistics" useGeneratedKeys="true" keyProperty="id">
+        insert into article_statistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">article_id,</if>
+            <if test="statDate != null">stat_date,</if>
+            <if test="views != null">views,</if>
+            <if test="uniqueViews != null">unique_views,</if>
+            <if test="likes != null">likes,</if>
+            <if test="comments != null">comments,</if>
+            <if test="shares != null">shares,</if>
+            <if test="avgReadTime != null">avg_read_time,</if>
+            <if test="bounceRate != null">bounce_rate,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">#{articleId},</if>
+            <if test="statDate != null">#{statDate},</if>
+            <if test="views != null">#{views},</if>
+            <if test="uniqueViews != null">#{uniqueViews},</if>
+            <if test="likes != null">#{likes},</if>
+            <if test="comments != null">#{comments},</if>
+            <if test="shares != null">#{shares},</if>
+            <if test="avgReadTime != null">#{avgReadTime},</if>
+            <if test="bounceRate != null">#{bounceRate},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateArticleStatistics" parameterType="ArticleStatistics">
+        update article_statistics
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="views != null">views = #{views},</if>
+            <if test="uniqueViews != null">unique_views = #{uniqueViews},</if>
+            <if test="likes != null">likes = #{likes},</if>
+            <if test="comments != null">comments = #{comments},</if>
+            <if test="shares != null">shares = #{shares},</if>
+            <if test="avgReadTime != null">avg_read_time = #{avgReadTime},</if>
+            <if test="bounceRate != null">bounce_rate = #{bounceRate},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteArticleStatisticsById" parameterType="Long">
+        delete from article_statistics where id = #{id}
+    </delete>
+
+    <delete id="deleteArticleStatisticsByIds" parameterType="String">
+        delete from article_statistics where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteArticleStatisticsByArticleId" parameterType="String">
+        delete from article_statistics where article_id = #{articleId}
+    </delete>
+
+    <insert id="insertOrUpdateStatistics" parameterType="ArticleStatistics">
+        insert into article_statistics (article_id, stat_date, views, unique_views, likes, comments, shares, avg_read_time, bounce_rate, create_by, create_time, update_by, update_time)
+        values (#{articleId}, #{statDate}, #{views}, #{uniqueViews}, #{likes}, #{comments}, #{shares}, #{avgReadTime}, #{bounceRate}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+        on duplicate key update
+        views = values(views),
+        unique_views = values(unique_views),
+        likes = values(likes),
+        comments = values(comments),
+        shares = values(shares),
+        avg_read_time = values(avg_read_time),
+        bounce_rate = values(bounce_rate),
+        update_by = values(update_by),
+        update_time = values(update_time)
+    </insert>
+
+</mapper>

@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectWorkItemHistoryMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectWorkItemHistory" id="ProjectWorkItemHistoryResult">
+        <id property="id" column="id"/>
+        <result property="originalWorkItemId" column="original_work_item_id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="assessmentBatchNo" column="assessment_batch_no"/>
+        <result property="itemNo" column="item_no"/>
+        <result property="category" column="category"/>
+        <result property="module" column="module"/>
+        <result property="functionCategory" column="function_category"/>
+        <result property="functionDescription" column="function_description"/>
+        <result property="workload" column="workload"/>
+        <result property="assignedTo" column="assigned_to"/>
+        <result property="assignedUserId" column="assigned_user_id"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="departmentName" column="department_name"/>
+        <result property="positionId" column="position_id"/>
+        <result property="positionName" column="position_name"/>
+        <result property="estimatedStartDate" column="estimated_start_date"/>
+        <result property="estimatedEndDate" column="estimated_end_date"/>
+        <result property="actualStartDate" column="actual_start_date"/>
+        <result property="actualEndDate" column="actual_end_date"/>
+        <result property="note" column="note"/>
+        <result property="assessmentUser" column="assessment_user"/>
+        <result property="assessmentUserId" column="assessment_user_id"/>
+        <result property="assessmentTime" column="assessment_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    
+    <sql id="selectProjectWorkItemHistoryVo">
+        select id, original_work_item_id, application_id, assessment_batch_no, item_no, category, module, 
+               function_category, function_description, workload, assigned_to, assigned_user_id, 
+               department_id, department_name, position_id, position_name, 
+               estimated_start_date, estimated_end_date, actual_start_date, actual_end_date, 
+               note, assessment_user, assessment_user_id, assessment_time, 
+               create_by, create_user_id, create_time
+        from project_work_item_history
+    </sql>
+    
+    <select id="selectProjectWorkItemHistoryList" parameterType="com.ruoyi.dev.domain.ProjectWorkItemHistory" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo"/>
+        <where>
+            <if test="originalWorkItemId != null">
+                AND original_work_item_id = #{originalWorkItemId}
+            </if>
+            <if test="applicationId != null">
+                AND application_id = #{applicationId}
+            </if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">
+                AND assessment_batch_no = #{assessmentBatchNo}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="module != null and module != ''">
+                AND module like concat('%', #{module}, '%')
+            </if>
+            <if test="functionCategory != null and functionCategory != ''">
+                AND function_category = #{functionCategory}
+            </if>
+            <if test="functionDescription != null and functionDescription != ''">
+                AND function_description like concat('%', #{functionDescription}, '%')
+            </if>
+            <if test="assignedTo != null and assignedTo != ''">
+                AND assigned_to like concat('%', #{assignedTo}, '%')
+            </if>
+            <if test="assessmentUser != null and assessmentUser != ''">
+                AND assessment_user like concat('%', #{assessmentUser}, '%')
+            </if>
+            <if test="params.beginAssessmentTime != null and params.beginAssessmentTime != ''">
+                AND date_format(assessment_time,'%y%m%d') &gt;= date_format(#{params.beginAssessmentTime},'%y%m%d')
+            </if>
+            <if test="params.endAssessmentTime != null and params.endAssessmentTime != ''">
+                AND date_format(assessment_time,'%y%m%d') &lt;= date_format(#{params.endAssessmentTime},'%y%m%d')
+            </if>
+        </where>
+        order by assessment_time desc, item_no asc
+    </select>
+    
+    <select id="selectProjectWorkItemHistoryById" parameterType="Long" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectWorkItemHistoriesByBatchNo" parameterType="String" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo"/>
+        where assessment_batch_no = #{assessmentBatchNo}
+        order by item_no asc
+    </select>
+    
+    <select id="selectWorkItemHistoriesByApplicationId" parameterType="Long" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo"/>
+        where application_id = #{applicationId}
+        order by assessment_time desc, item_no asc
+    </select>
+    
+    <insert id="insertProjectWorkItemHistory" parameterType="com.ruoyi.dev.domain.ProjectWorkItemHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into project_work_item_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="originalWorkItemId != null">original_work_item_id,</if>
+            <if test="applicationId != null">application_id,</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no,</if>
+            <if test="itemNo != null">item_no,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="module != null and module != ''">module,</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category,</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description,</if>
+            <if test="workload != null">workload,</if>
+            <if test="assignedTo != null and assignedTo != ''">assigned_to,</if>
+            <if test="assignedUserId != null and assignedUserId != ''">assigned_user_id,</if>
+            <if test="departmentId != null and departmentId != ''">department_id,</if>
+            <if test="departmentName != null and departmentName != ''">department_name,</if>
+            <if test="positionId != null and positionId != ''">position_id,</if>
+            <if test="positionName != null and positionName != ''">position_name,</if>
+            <if test="estimatedStartDate != null">estimated_start_date,</if>
+            <if test="estimatedEndDate != null">estimated_end_date,</if>
+            <if test="actualStartDate != null">actual_start_date,</if>
+            <if test="actualEndDate != null">actual_end_date,</if>
+            <if test="note != null and note != ''">note,</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user,</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id,</if>
+            <if test="assessmentTime != null">assessment_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="originalWorkItemId != null">#{originalWorkItemId},</if>
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">#{assessmentBatchNo},</if>
+            <if test="itemNo != null">#{itemNo},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="module != null and module != ''">#{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">#{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">#{functionDescription},</if>
+            <if test="workload != null">#{workload},</if>
+            <if test="assignedTo != null and assignedTo != ''">#{assignedTo},</if>
+            <if test="assignedUserId != null and assignedUserId != ''">#{assignedUserId},</if>
+            <if test="departmentId != null and departmentId != ''">#{departmentId},</if>
+            <if test="departmentName != null and departmentName != ''">#{departmentName},</if>
+            <if test="positionId != null and positionId != ''">#{positionId},</if>
+            <if test="positionName != null and positionName != ''">#{positionName},</if>
+            <if test="estimatedStartDate != null">#{estimatedStartDate},</if>
+            <if test="estimatedEndDate != null">#{estimatedEndDate},</if>
+            <if test="actualStartDate != null">#{actualStartDate},</if>
+            <if test="actualEndDate != null">#{actualEndDate},</if>
+            <if test="note != null and note != ''">#{note},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">#{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">#{assessmentUserId},</if>
+            <if test="assessmentTime != null">#{assessmentTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectWorkItemHistory" resultMap="ProjectWorkItemHistoryResult">
+        <include refid="selectProjectWorkItemHistoryVo" />
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="originalWorkItemId != null">
+                AND original_work_item_id = #{originalWorkItemId}
+            </if>
+            <if test="applicationId != null">
+                AND application_id = #{applicationId}
+            </if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">
+                AND assessment_batch_no = #{assessmentBatchNo}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="module != null and module != ''">
+                AND module like concat('%', #{module}, '%')
+            </if>
+            <if test="functionCategory != null and functionCategory != ''">
+                AND function_category = #{functionCategory}
+            </if>
+            <if test="functionDescription != null and functionDescription != ''">
+                AND function_description like concat('%', #{functionDescription}, '%')
+            </if>
+            <if test="assignedTo != null and assignedTo != ''">
+                AND assigned_to like concat('%', #{assignedTo}, '%')
+            </if>
+            <if test="assessmentUser != null and assessmentUser != ''">
+                AND assessment_user like concat('%', #{assessmentUser}, '%')
+            </if>
+        </where>
+        order by assessment_time desc, item_no asc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectWorkItemHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into project_work_item_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="originalWorkItemId != null">original_work_item_id,</if>
+            <if test="applicationId != null">application_id,</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no,</if>
+            <if test="itemNo != null">item_no,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="module != null and module != ''">module,</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category,</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description,</if>
+            <if test="workload != null">workload,</if>
+            <if test="assignedTo != null and assignedTo != ''">assigned_to,</if>
+            <if test="assignedUserId != null and assignedUserId != ''">assigned_user_id,</if>
+            <if test="departmentId != null and departmentId != ''">department_id,</if>
+            <if test="departmentName != null and departmentName != ''">department_name,</if>
+            <if test="positionId != null and positionId != ''">position_id,</if>
+            <if test="positionName != null and positionName != ''">position_name,</if>
+            <if test="estimatedStartDate != null">estimated_start_date,</if>
+            <if test="estimatedEndDate != null">estimated_end_date,</if>
+            <if test="actualStartDate != null">actual_start_date,</if>
+            <if test="actualEndDate != null">actual_end_date,</if>
+            <if test="note != null and note != ''">note,</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user,</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id,</if>
+            <if test="assessmentTime != null">assessment_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="originalWorkItemId != null">#{originalWorkItemId},</if>
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">#{assessmentBatchNo},</if>
+            <if test="itemNo != null">#{itemNo},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="module != null and module != ''">#{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">#{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">#{functionDescription},</if>
+            <if test="workload != null">#{workload},</if>
+            <if test="assignedTo != null and assignedTo != ''">#{assignedTo},</if>
+            <if test="assignedUserId != null and assignedUserId != ''">#{assignedUserId},</if>
+            <if test="departmentId != null and departmentId != ''">#{departmentId},</if>
+            <if test="departmentName != null and departmentName != ''">#{departmentName},</if>
+            <if test="positionId != null and positionId != ''">#{positionId},</if>
+            <if test="positionName != null and positionName != ''">#{positionName},</if>
+            <if test="estimatedStartDate != null">#{estimatedStartDate},</if>
+            <if test="estimatedEndDate != null">#{estimatedEndDate},</if>
+            <if test="actualStartDate != null">#{actualStartDate},</if>
+            <if test="actualEndDate != null">#{actualEndDate},</if>
+            <if test="note != null and note != ''">#{note},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">#{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">#{assessmentUserId},</if>
+            <if test="assessmentTime != null">#{assessmentTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectWorkItemHistory">
+        update project_work_item_history
+        <set>
+            <if test="originalWorkItemId != null">original_work_item_id = #{originalWorkItemId},</if>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no = #{assessmentBatchNo},</if>
+            <if test="itemNo != null">item_no = #{itemNo},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="module != null and module != ''">module = #{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category = #{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description = #{functionDescription},</if>
+            <if test="workload != null">workload = #{workload},</if>
+            <if test="assignedTo != null and assignedTo != ''">assigned_to = #{assignedTo},</if>
+            <if test="assignedUserId != null and assignedUserId != ''">assigned_user_id = #{assignedUserId},</if>
+            <if test="departmentId != null and departmentId != ''">department_id = #{departmentId},</if>
+            <if test="departmentName != null and departmentName != ''">department_name = #{departmentName},</if>
+            <if test="positionId != null and positionId != ''">position_id = #{positionId},</if>
+            <if test="positionName != null and positionName != ''">position_name = #{positionName},</if>
+            <if test="estimatedStartDate != null">estimated_start_date = #{estimatedStartDate},</if>
+            <if test="estimatedEndDate != null">estimated_end_date = #{estimatedEndDate},</if>
+            <if test="actualStartDate != null">actual_start_date = #{actualStartDate},</if>
+            <if test="actualEndDate != null">actual_end_date = #{actualEndDate},</if>
+            <if test="note != null and note != ''">note = #{note},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user = #{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id = #{assessmentUserId},</if>
+            <if test="assessmentTime != null">assessment_time = #{assessmentTime},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_work_item_history
+        where id = #{id}
+    </delete>
+
+</mapper>

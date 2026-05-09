@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.MessageUserMapper">
+
+    <resultMap id="MessageUserResult" type="com.ruoyi.dev.domain.MessageUser">
+        <id    column="id"             property="id" />
+        <result column="project_id"    property="projectId" />
+        <result column="message_id"    property="messageId" />
+        <result column="message_code"  property="messageCode" />
+        <result column="app_id"        property="appId" />
+        <result column="content"       property="content" />
+        <result column="url"           property="url" />
+        <result column="user_id"       property="userId" />
+        <result column="is_read"       property="isRead" />
+        <result column="create_user_id" property="createUserId" />
+        <result column="user_name"     property="userName" />
+        <result column="update_user_id" property="updateUserId" />
+        <result column="gmt_create"     property="gmtCreate" />
+        <result column="gmt_modified"   property="gmtModified" />
+        <result column="is_deleted"     property="isDeleted" />
+    </resultMap>
+
+    <sql id="selectMessageUserVo">
+        select id, project_id, message_id, message_code, app_id, content, url, user_id, user_name, is_read,
+               create_user_id, update_user_id, gmt_create, gmt_modified, is_deleted
+          from crm_message_user
+    </sql>
+
+    <select id="selectMessageUserById" parameterType="Long" resultMap="MessageUserResult">
+        <include refid="selectMessageUserVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectMessageUserList" parameterType="map" resultMap="MessageUserResult">
+        <include refid="selectMessageUserVo" />
+        <where>
+            is_deleted = 0
+            <if test="projectId != null">and project_id = #{projectId}</if>
+            <if test="messageId != null">and message_id = #{messageId}</if>
+            <if test="messageCode != null and messageCode != ''">and message_code like concat('%', #{messageCode}, '%')</if>
+            <if test="appId != null">and app_id = #{appId}</if>
+            <if test="userId != null and userId != ''">and user_id = #{userId}</if>
+            <if test="isRead != null">and is_read = #{isRead}</if>
+        </where>
+        order by gmt_create desc
+    </select>
+
+    <insert id="insertMessageUser" parameterType="com.ruoyi.dev.domain.MessageUser">
+        insert into crm_message_user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="messageId != null">message_id,</if>
+            <if test="messageCode != null and messageCode != ''">message_code,</if>
+            <if test="appId != null">app_id,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="url != null and url != ''">url,</if>
+            <if test="userId != null and userId != ''">user_id,</if>
+            <if test="isRead != null">is_read,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="userName != null and userName != ''">user_name,</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id,</if>
+            <if test="gmtCreate != null">gmt_create,</if>
+            <if test="gmtModified != null">gmt_modified,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="messageId != null">#{messageId},</if>
+            <if test="messageCode != null and messageCode != ''">#{messageCode},</if>
+            <if test="appId != null">#{appId},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="url != null and url != ''">#{url},</if>
+            <if test="userId != null and userId != ''">#{userId},</if>
+            <if test="isRead != null">#{isRead},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="updateUserId != null and updateUserId != ''">#{updateUserId},</if>
+            <if test="gmtCreate != null">#{gmtCreate},</if>
+            <if test="gmtModified != null">#{gmtModified},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMessageUser" parameterType="com.ruoyi.dev.domain.MessageUser">
+        update crm_message_user
+        <set>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="messageId != null">message_id = #{messageId},</if>
+            <if test="messageCode != null and messageCode != ''">message_code = #{messageCode},</if>
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="url != null and url != ''">url = #{url},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="isRead != null">is_read = #{isRead},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="gmtModified != null">gmt_modified = #{gmtModified},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMessageUserById" parameterType="Long">
+        update crm_message_user set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteMessageUserByIds" parameterType="Long">
+        update crm_message_user set is_deleted = 1 where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 查询我收到的消息（联表 message_info 和 sys_user） -->
+    <select id="selectMyReceivedMessages" resultType="com.ruoyi.dev.domain.MessageUser">
+        SELECT 
+            cmu.id,
+            cmu.create_user_id,
+            cmu.gmt_create,
+            cmu.content,
+            cmu.url,
+            cmi.title,
+            cmu.user_name
+        FROM crm_message_user cmu
+        LEFT JOIN crm_message_info cmi 
+            ON cmi.id = cmu.message_id 
+           AND cmi.is_deleted = cmu.is_deleted
+        WHERE cmu.is_deleted = 0
+          AND cmu.user_id = #{userId}
+        <if test="projectId != null">
+          AND cmu.project_id = #{projectId}
+        </if>
+        ORDER BY cmu.gmt_create DESC
+    </select>
+
+    <!-- 统计当前用户未读消息数量（可选按项目过滤） -->
+    <select id="countMyUnreadMessages" resultType="int">
+        SELECT COUNT(1)
+        FROM crm_message_user
+        WHERE is_deleted = 0
+          AND is_read = 0
+          AND user_id = #{userId}
+        <if test="projectId != null">
+          AND project_id = #{projectId}
+        </if>
+    </select>
+
+</mapper>

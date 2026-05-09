@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.BusinessFlowDiagramMapper">
+    
+    <resultMap type="BusinessFlowDiagram" id="BusinessFlowDiagramResult">
+        <result property="id"               column="id" />
+        <result property="projectId"        column="project_id" />
+        <result property="functionListId"   column="function_list_id" />
+        <result property="fileName"         column="file_name" />
+        <result property="fileSize"         column="file_size" />
+        <result property="fileUrl"          column="file_url" />
+        <result property="jsonData"         column="json_data" />
+        <result property="createBy"         column="create_by" />
+        <result property="createTime"       column="create_time" />
+        <result property="updateBy"         column="update_by" />
+        <result property="updateTime"       column="update_time" />
+        <result property="remark"           column="remark" />
+        <result property="delFlag"          column="del_flag" />
+    </resultMap>
+
+    <sql id="selectBusinessFlowDiagramVo">
+        select id, project_id, function_list_id, file_name, file_size, file_url, json_data, 
+               create_by, create_time, update_by, update_time, remark, del_flag 
+        from business_flow_diagrams
+    </sql>
+
+    <select id="selectBusinessFlowDiagramList" parameterType="BusinessFlowDiagram" resultMap="BusinessFlowDiagramResult">
+        <include refid="selectBusinessFlowDiagramVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">and project_id = #{projectId}</if>
+            <if test="functionListId != null">and function_list_id = #{functionListId}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectBusinessFlowDiagramById" parameterType="Long" resultMap="BusinessFlowDiagramResult">
+        <include refid="selectBusinessFlowDiagramVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectBusinessFlowDiagramByIdAndAuth" resultMap="BusinessFlowDiagramResult">
+        <include refid="selectBusinessFlowDiagramVo"/>
+        <where>
+            del_flag = '0'
+            and project_id = #{projectId}
+            <if test="functionListId != null">
+                and function_list_id = #{functionListId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBusinessFlowDiagramListWithParams" parameterType="map" resultMap="BusinessFlowDiagramResult">
+        <include refid="selectBusinessFlowDiagramVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="functionListId != null">
+                and function_list_id = #{functionListId}
+            </if>
+        </where>
+
+    </select>
+
+    <select id="validateFunctionListProjectRelation" resultType="int">
+        select count(*) from function_lists 
+        where id = #{functionListId} 
+          and project_id = #{projectId} 
+          and del_flag = '0'
+    </select>
+        
+    <insert id="insertBusinessFlowDiagram" parameterType="BusinessFlowDiagram" useGeneratedKeys="true" keyProperty="id">
+        insert into business_flow_diagrams
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="functionListId != null">function_list_id,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="jsonData != null">json_data,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="functionListId != null">#{functionListId},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="jsonData != null">#{jsonData},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBusinessFlowDiagram" parameterType="BusinessFlowDiagram">
+        update business_flow_diagrams
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="functionListId != null">function_list_id = #{functionListId},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="jsonData != null">json_data = #{jsonData},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteBusinessFlowDiagramById" parameterType="Long">
+        update business_flow_diagrams set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteBusinessFlowDiagramByIds" parameterType="String">
+        update business_flow_diagrams set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

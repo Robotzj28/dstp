@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.NodeDescriptionMapper">
+    
+    <resultMap type="NodeDescription" id="NodeDescriptionResult">
+        <result property="id"               column="id"               />
+        <result property="logicDiagramId"   column="logic_diagram_id" />
+        <result property="nodeId"           column="node_id"          />
+        <result property="nodeName"         column="node_name"        />
+        <result property="nodeType"         column="node_type"        />
+        <result property="description"      column="description"      />
+        <result property="scenarioId"       column="scenario_id"      />
+        <result property="projectId"        column="project_id"       />
+        <result property="createTime"       column="create_time"      />
+        <result property="updateTime"       column="update_time"      />
+        <result property="createBy"         column="create_by"        />
+        <result property="updateBy"         column="update_by"        />
+    </resultMap>
+
+    <sql id="selectNodeDescriptionVo">
+        select id, logic_diagram_id, node_id, node_name, node_type, description, scenario_id, project_id, create_time, update_time, create_by, update_by from node_descriptions
+    </sql>
+
+    <select id="selectNodeDescriptionList" parameterType="NodeDescription" resultMap="NodeDescriptionResult">
+        <include refid="selectNodeDescriptionVo"/>
+        <where>  
+            <if test="logicDiagramId != null  and logicDiagramId != ''"> and logic_diagram_id = #{logicDiagramId}</if>
+            <if test="nodeId != null  and nodeId != ''"> and node_id = #{nodeId}</if>
+            <if test="nodeName != null  and nodeName != ''"> and node_name like concat('%', #{nodeName}, '%')</if>
+            <if test="nodeType != null  and nodeType != ''"> and node_type = #{nodeType}</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="scenarioId != null "> and scenario_id = #{scenarioId}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectNodeDescriptionById" parameterType="String" resultMap="NodeDescriptionResult">
+        <include refid="selectNodeDescriptionVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectByLogicDiagramId" parameterType="String" resultMap="NodeDescriptionResult">
+        <include refid="selectNodeDescriptionVo"/>
+        where logic_diagram_id = #{logicDiagramId}
+        order by create_time asc
+    </select>
+    
+    <select id="selectByParams" parameterType="map" resultMap="NodeDescriptionResult">
+        <include refid="selectNodeDescriptionVo"/>
+        <where>
+            <if test="logicDiagramId != null and logicDiagramId != ''"> and logic_diagram_id = #{logicDiagramId}</if>
+            <if test="scenarioId != null"> and scenario_id = #{scenarioId}</if>
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="nodeType != null and nodeType != ''"> and node_type = #{nodeType}</if>
+            <if test="keyword != null and keyword != ''"> and (node_name like concat('%', #{keyword}, '%') or description like concat('%', #{keyword}, '%'))</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="checkNodeIdExists" resultType="int">
+        select count(1) from node_descriptions 
+        where node_id = #{nodeId} and logic_diagram_id = #{logicDiagramId}
+        <if test="excludeId != null and excludeId != ''"> and id != #{excludeId}</if>
+    </select>
+        
+    <insert id="insertNodeDescription" parameterType="NodeDescription">
+        insert into node_descriptions
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="logicDiagramId != null">logic_diagram_id,</if>
+            <if test="nodeId != null">node_id,</if>
+            <if test="nodeName != null">node_name,</if>
+            <if test="nodeType != null">node_type,</if>
+            <if test="description != null">description,</if>
+            <if test="scenarioId != null">scenario_id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="logicDiagramId != null">#{logicDiagramId},</if>
+            <if test="nodeId != null">#{nodeId},</if>
+            <if test="nodeName != null">#{nodeName},</if>
+            <if test="nodeType != null">#{nodeType},</if>
+            <if test="description != null">#{description},</if>
+            <if test="scenarioId != null">#{scenarioId},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertNodeDescriptions" parameterType="java.util.List">
+        insert into node_descriptions (id, logic_diagram_id, node_id, node_name, node_type, description, scenario_id, project_id, create_time, create_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+                    (
+            #{item.id}, 
+            #{item.logicDiagramId}, 
+            <choose>
+                <when test="item.nodeId != null and item.nodeId != ''">#{item.nodeId}</when>
+                <otherwise>NULL</otherwise>
+            </choose>,
+            #{item.nodeName}, 
+            <choose>
+                <when test="item.nodeType != null and item.nodeType != ''">#{item.nodeType}</when>
+                <otherwise>NULL</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.description != null and item.description != ''">#{item.description}</when>
+                <otherwise>NULL</otherwise>
+            </choose>,
+            #{item.scenarioId}, 
+            #{item.projectId}, 
+            #{item.createTime}, 
+            <choose>
+                <when test="item.createBy != null and item.createBy != ''">#{item.createBy}</when>
+                <otherwise>NULL</otherwise>
+            </choose>
+        )
+        </foreach>
+    </insert>
+
+    <update id="updateNodeDescription" parameterType="NodeDescription">
+        update node_descriptions
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="nodeId != null">node_id = #{nodeId},</if>
+            <if test="nodeName != null">node_name = #{nodeName},</if>
+            <if test="nodeType != null">node_type = #{nodeType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteNodeDescriptionById" parameterType="String">
+        delete from node_descriptions where id = #{id}
+    </delete>
+
+    <delete id="deleteNodeDescriptionByIds" parameterType="String">
+        delete from node_descriptions where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

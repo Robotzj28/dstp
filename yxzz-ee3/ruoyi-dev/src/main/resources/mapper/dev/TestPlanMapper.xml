@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TestPlanMapper">
+    
+    <resultMap type="TestPlan" id="TestPlanResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="planName"    column="plan_name"    />
+        <result property="testUserId"    column="test_user_id"    />
+        <result property="testUserName"    column="test_user_name"    />
+        <result property="planEndDate"    column="plan_end_date"    />
+        <result property="actualEndDate"    column="actual_end_date"    />
+        <result property="planStatus"    column="plan_status"    />
+        <result property="description"    column="description"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <!-- 统计字段 -->
+        <result property="testCaseCount"    column="test_case_count"    />
+        <result property="passedCaseCount"    column="passed_case_count"    />
+        <result property="failedCaseCount"    column="failed_case_count"    />
+        <result property="pendingCaseCount"    column="pending_case_count"    />
+    </resultMap>
+
+    <resultMap type="TestPlan" id="TestPlanDetailResult" extends="TestPlanResult">
+        <collection property="testCases" ofType="TestCase">
+            <result property="id"    column="tc_id"    />
+            <result property="functionListId"    column="tc_function_list_id"    />
+            <result property="functionPoints"    column="tc_function_points"    />
+            <result property="menuId"    column="tc_menu_id"    />
+            <result property="menuName"    column="tc_menu_name"    />
+            <result property="operateUserName"    column="tc_operate_user_name"    />
+            <result property="testType"    column="tc_test_type"    />
+            <result property="addType"    column="tc_add_type"    />
+            <result property="status"    column="tc_status"    />
+            <result property="remark"    column="tc_remark"    />
+        </collection>
+    </resultMap>
+
+    <sql id="selectTestPlanVo">
+        select tp.id, tp.project_id, tp.plan_name, tp.test_user_id, tp.test_user_name, 
+               tp.plan_end_date, tp.actual_end_date, tp.plan_status, tp.description, tp.del_flag, 
+               tp.create_by, tp.create_time, tp.update_by, tp.update_time, tp.remark
+        from test_plans tp
+    </sql>
+
+    <sql id="selectTestPlanWithStatsVo">
+        select tp.id, tp.project_id, tp.plan_name, tp.test_user_id, tp.test_user_name, 
+               tp.plan_end_date, tp.actual_end_date, tp.plan_status, tp.description, tp.del_flag, 
+               tp.create_by, tp.create_time, tp.update_by, tp.update_time, tp.remark,
+               COALESCE(stats.test_case_count, 0) as test_case_count,
+               COALESCE(stats.passed_case_count, 0) as passed_case_count,
+               COALESCE(stats.failed_case_count, 0) as failed_case_count,
+               COALESCE(stats.pending_case_count, 0) as pending_case_count
+        from test_plans tp
+        left join (
+            select tpc.test_plan_id,
+                   count(*) as test_case_count,
+                   sum(case when tpc.execution_status = '1' then 1 else 0 end) as passed_case_count,
+                   sum(case when tpc.execution_status = '2' then 1 else 0 end) as failed_case_count,
+                   sum(case when tpc.execution_status in ('0', '3') then 1 else 0 end) as pending_case_count
+            from test_plan_cases tpc
+            group by tpc.test_plan_id
+        ) stats on tp.id = stats.test_plan_id
+    </sql>
+
+    <select id="selectTestPlanList" parameterType="TestPlan" resultMap="TestPlanResult">
+        <include refid="selectTestPlanWithStatsVo"/>
+        <where>
+            tp.del_flag = '0'
+            <if test="projectId != null"> and tp.project_id = #{projectId}</if>
+            <if test="planName != null and planName != ''"> and tp.plan_name like concat('%', #{planName}, '%')</if>
+            <if test="planStatus != null and planStatus != ''"> and tp.plan_status = #{planStatus}</if>
+            <if test="testUserId != null"> and tp.test_user_id = #{testUserId}</if>
+            <if test="testUserName != null and testUserName != ''"> and tp.test_user_name like concat('%', #{testUserName}, '%')</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(tp.create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(tp.create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+            </if>
+        </where>
+        order by tp.create_time desc
+    </select>
+    
+    <select id="selectTestPlanById" parameterType="Long" resultMap="TestPlanResult">
+        <include refid="selectTestPlanVo"/>
+        where tp.id = #{id} and tp.del_flag = '0'
+    </select>
+
+    <select id="selectTestPlanDetailById" parameterType="Long" resultMap="TestPlanDetailResult">
+        select tp.id, tp.project_id, tp.plan_name, tp.test_user_id, tp.test_user_name, 
+               tp.plan_end_date, tp.actual_end_date, tp.plan_status, tp.description, tp.del_flag, 
+               tp.create_by, tp.create_time, tp.update_by, tp.update_time, tp.remark,
+               tc.id as tc_id, tc.function_list_id as tc_function_list_id, tc.function_points as tc_function_points,
+               tc.menu_id as tc_menu_id, tc.menu_name as tc_menu_name, tc.operate_user_name as tc_operate_user_name,
+               tc.test_type as tc_test_type, tc.add_type as tc_add_type, tc.status as tc_status, tc.remark as tc_remark
+        from test_plans tp
+        left join test_plan_cases tpc on tp.id = tpc.test_plan_id
+        left join test_cases tc on tpc.test_case_id = tc.id and tc.del_flag = '0'
+        where tp.id = #{id} and tp.del_flag = '0'
+        order by tpc.create_time asc
+    </select>
+
+    <select id="selectTestPlansByProjectId" parameterType="Long" resultMap="TestPlanResult">
+        <include refid="selectTestPlanVo"/>
+        where tp.project_id = #{projectId} and tp.del_flag = '0'
+        order by tp.create_time desc
+    </select>
+
+    <select id="checkPlanNameDuplicate" resultType="int">
+        select count(*) from test_plans
+        where plan_name = #{planName} and project_id = #{projectId} and del_flag = '0'
+        <if test="excludeId != null">
+            and id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="selectTestCasesByPlanId" parameterType="Long" resultType="TestCase">
+        select tc.id, tc.project_id, tc.function_list_id, tc.function_points, tc.menu_id, tc.menu_name,
+               tc.operate_user_name, tc.test_type, tc.add_type, tc.status, tc.del_flag,
+               tc.create_by, tc.create_time, tc.update_by, tc.update_time, tc.remark
+        from test_plan_cases tpc
+        inner join test_cases tc on tpc.test_case_id = tc.id
+        where tpc.test_plan_id = #{testPlanId} and tc.del_flag = '0'
+        order by tpc.create_time asc
+    </select>
+
+    <select id="selectAvailableTestCases" resultType="TestCase">
+        select tc.id, tc.function_list_id, tc.function_points, tc.menu_id, tc.menu_name,
+               tc.operate_user_name, tc.test_type, tc.add_type, tc.status, tc.remark, tc.create_time
+        from test_cases tc
+        where tc.project_id = #{projectId} and tc.del_flag = '0'
+        <if test="testPlanId != null">
+            and tc.id not in (
+                select tpc.test_case_id from test_plan_cases tpc 
+                where tpc.test_plan_id = #{testPlanId}
+            )
+        </if>
+        <if test="testCase.menuId != null"> and tc.menu_id = #{testCase.menuId}</if>
+        <if test="testCase.functionPoints != null and testCase.functionPoints != ''"> 
+            and tc.function_points like concat('%', #{testCase.functionPoints}, '%')
+        </if>
+        <if test="testCase.testType != null and testCase.testType != ''"> and tc.test_type = #{testCase.testType}</if>
+        order by tc.create_time desc
+    </select>
+
+    <select id="selectTestPlanStatistics" parameterType="Long" resultType="map">
+        select 
+            count(*) as testCaseCount,
+            sum(case when execution_status = '1' then 1 else 0 end) as passedCaseCount,
+            sum(case when execution_status = '2' then 1 else 0 end) as failedCaseCount,
+            sum(case when execution_status in ('0', '3') then 1 else 0 end) as pendingCaseCount
+        from test_plan_cases
+        where test_plan_id = #{testPlanId}
+    </select>
+        
+    <insert id="insertTestPlan" parameterType="TestPlan" useGeneratedKeys="true" keyProperty="id">
+        insert into test_plans
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="planName != null and planName != ''">plan_name,</if>
+            <if test="testUserId != null">test_user_id,</if>
+            <if test="testUserName != null and testUserName != ''">test_user_name,</if>
+            <if test="planEndDate != null">plan_end_date,</if>
+            <if test="actualEndDate != null">actual_end_date,</if>
+            <if test="planStatus != null">plan_status,</if>
+            <if test="description != null">description,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time,
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="planName != null and planName != ''">#{planName},</if>
+            <if test="testUserId != null">#{testUserId},</if>
+            <if test="testUserName != null and testUserName != ''">#{testUserName},</if>
+            <if test="planEndDate != null">#{planEndDate},</if>
+            <if test="actualEndDate != null">#{actualEndDate},</if>
+            <if test="planStatus != null">#{planStatus},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createBy != null">#{createBy},</if>
+            sysdate(),
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTestPlan" parameterType="TestPlan">
+        update test_plans
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="testUserId != null">test_user_id = #{testUserId},</if>
+            <if test="testUserName != null and testUserName != ''">test_user_name = #{testUserName},</if>
+            <if test="planEndDate != null">plan_end_date = #{planEndDate},</if>
+            <if test="actualEndDate != null">actual_end_date = #{actualEndDate},</if>
+            <if test="planStatus != null">plan_status = #{planStatus},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTestPlanById" parameterType="Long">
+        update test_plans set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteTestPlanByIds" parameterType="String">
+        update test_plans set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

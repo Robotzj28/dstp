@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RepositoryMapper">
+    
+    <resultMap type="Repository" id="RepositoryResult">
+        <result property="id"    column="id"    />
+        <result property="createTimeMillis"    column="createTimeMillis"    />
+        <result property="modifyTimeMillis"    column="modifyTimeMillis"    />
+        <result property="name"    column="name"    />
+        <result property="gitUrl"    column="gitUrl"    />
+        <result property="gitServerUrl"    column="gitServerUrl"    />
+        <result property="repoType"    column="repoType"    />
+        <result property="protocol"    column="protocol"    />
+        <result property="userName"    column="userName"    />
+        <result property="password"    column="password"    />
+        <result property="rsaPub"    column="rsaPub"    />
+        <result property="rsaPrv"    column="rsaPrv"    />
+        <result property="modifyUser"    column="modifyUser"    />
+        <result property="workspaceId"    column="workspaceId"    />
+        <result property="sortValue"    column="sortValue"    />
+        <result property="timeout"    column="timeout"    />
+        <result property="createUser"    column="createUser"    />
+        <result property="group"    column="group"    />
+        <!-- 新增 gitProjectId 字段映射 -->
+        <result property="gitProjectId"    column="gitProjectId"    />
+        <result property="projectId"    column="projectId"    />
+    </resultMap>
+
+    <sql id="selectRepositoryVo">
+        <!-- 新增 gitProjectId 到公共列清单 -->
+        select id, createTimeMillis, modifyTimeMillis, name, gitUrl, gitServerUrl, repoType, protocol, userName, password, rsaPub, rsaPrv, modifyUser, workspaceId, sortValue, timeout, createUser, `group`, gitProjectId, projectId from repository
+    </sql>
+
+    <select id="selectRepositoryList" parameterType="Repository" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="gitUrl != null  and gitUrl != ''"> and gitUrl like concat('%', #{gitUrl}, '%')</if>
+            <if test="gitServerUrl != null  and gitServerUrl != ''"> and gitServerUrl like concat('%', #{gitServerUrl}, '%')</if>
+            <if test="repoType != null "> and repoType = #{repoType}</if>
+            <if test="protocol != null "> and protocol = #{protocol}</if>
+            <if test="userName != null  and userName != ''"> and userName like concat('%', #{userName}, '%')</if>
+            <if test="modifyUser != null  and modifyUser != ''"> and modifyUser like concat('%', #{modifyUser}, '%')</if>
+            <if test="workspaceId != null  and workspaceId != ''"> and workspaceId = #{workspaceId}</if>
+            <if test="sortValue != null "> and sortValue = #{sortValue}</if>
+            <if test="timeout != null "> and timeout = #{timeout}</if>
+            <if test="createUser != null  and createUser != ''"> and createUser like concat('%', #{createUser}, '%')</if>
+            <if test="group != null  and group != ''"> and `group` like concat('%', #{group}, '%')</if>
+            <!-- 新增 gitProjectId 条件 -->
+            <if test="gitProjectId != null"> and gitProjectId = #{gitProjectId}</if>
+            <if test="projectId != null"> and projectId = #{projectId}</if>
+        </where>
+        order by sortValue asc, createTimeMillis desc
+    </select>
+    
+    <select id="selectRepositoryById" parameterType="String" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectRepositoryByName" parameterType="String" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where name = #{name}
+    </select>
+
+    <select id="selectRepositoryByGitUrl" parameterType="String" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where gitUrl = #{gitUrl}
+    </select>
+
+    <select id="selectRepositoryListByWorkspaceId" parameterType="String" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where workspaceId = #{workspaceId}
+        order by sortValue asc, createTimeMillis desc
+    </select>
+
+    <select id="selectRepositoryListByGroup" parameterType="String" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where `group` = #{group}
+        order by sortValue asc, createTimeMillis desc
+    </select>
+
+    <select id="selectRepositoryListByProjectId" parameterType="Long" resultMap="RepositoryResult">
+        <include refid="selectRepositoryVo"/>
+        where projectId = #{projectId}
+        order by sortValue asc, createTimeMillis desc
+    </select>
+
+    <select id="checkRepositoryNameUnique" parameterType="String" resultType="int">
+        select count(1) from repository where name = #{name}
+    </select>
+
+    <select id="checkRepositoryGitUrlUnique" parameterType="String" resultType="int">
+        select count(1) from repository where gitUrl = #{gitUrl}
+    </select>
+
+    <insert id="insertRepository" parameterType="Repository">
+        insert into repository
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="createTimeMillis != null">createTimeMillis,</if>
+            <if test="modifyTimeMillis != null">modifyTimeMillis,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="gitUrl != null and gitUrl != ''">gitUrl,</if>
+            <if test="gitServerUrl != null and gitServerUrl != ''">gitServerUrl,</if>
+            <if test="repoType != null">repoType,</if>
+            <if test="protocol != null">protocol,</if>
+            <if test="userName != null">userName,</if>
+            <if test="password != null">password,</if>
+            <if test="rsaPub != null">rsaPub,</if>
+            <if test="rsaPrv != null">rsaPrv,</if>
+            <if test="modifyUser != null">modifyUser,</if>
+            <if test="workspaceId != null">workspaceId,</if>
+            <if test="sortValue != null">sortValue,</if>
+            <if test="timeout != null">timeout,</if>
+            <if test="createUser != null">createUser,</if>
+            <if test="group != null">`group`,</if>
+            <!-- 新增 gitProjectId 可选插入列 -->
+            <if test="gitProjectId != null">gitProjectId,</if>
+            <if test="projectId != null">projectId,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="createTimeMillis != null">#{createTimeMillis},</if>
+            <if test="modifyTimeMillis != null">#{modifyTimeMillis},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="gitUrl != null and gitUrl != ''">#{gitUrl},</if>
+            <if test="gitServerUrl != null and gitServerUrl != ''">#{gitServerUrl},</if>
+            <if test="repoType != null">#{repoType},</if>
+            <if test="protocol != null">#{protocol},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="password != null">#{password},</if>
+            <if test="rsaPub != null">#{rsaPub},</if>
+            <if test="rsaPrv != null">#{rsaPrv},</if>
+            <if test="modifyUser != null">#{modifyUser},</if>
+            <if test="workspaceId != null">#{workspaceId},</if>
+            <if test="sortValue != null">#{sortValue},</if>
+            <if test="timeout != null">#{timeout},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="group != null">#{group},</if>
+            <!-- 新增 gitProjectId 可选插入值 -->
+            <if test="gitProjectId != null">#{gitProjectId},</if>
+            <if test="projectId != null">#{projectId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepository" parameterType="Repository">
+        update repository
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTimeMillis != null">createTimeMillis = #{createTimeMillis},</if>
+            <if test="modifyTimeMillis != null">modifyTimeMillis = #{modifyTimeMillis},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="gitUrl != null and gitUrl != ''">gitUrl = #{gitUrl},</if>
+            <if test="gitServerUrl != null and gitServerUrl != ''">gitServerUrl = #{gitServerUrl},</if>
+            <if test="repoType != null">repoType = #{repoType},</if>
+            <if test="protocol != null">protocol = #{protocol},</if>
+            <if test="userName != null">userName = #{userName},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="rsaPub != null">rsaPub = #{rsaPub},</if>
+            <if test="rsaPrv != null">rsaPrv = #{rsaPrv},</if>
+            <if test="modifyUser != null">modifyUser = #{modifyUser},</if>
+            <if test="workspaceId != null">workspaceId = #{workspaceId},</if>
+            <if test="sortValue != null">sortValue = #{sortValue},</if>
+            <if test="timeout != null">timeout = #{timeout},</if>
+            <if test="createUser != null">createUser = #{createUser},</if>
+            <if test="group != null">`group` = #{group},</if>
+            <!-- 新增 gitProjectId 可选更新 -->
+            <if test="gitProjectId != null">gitProjectId = #{gitProjectId},</if>
+            <if test="projectId != null">projectId = #{projectId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRepositoryById" parameterType="String">
+        delete from repository where id = #{id}
+    </delete>
+
+    <delete id="deleteRepositoryByIds" parameterType="String">
+        delete from repository where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.FileOperationLogMapper">
+    
+    <resultMap type="FileOperationLog" id="FileOperationLogResult">
+        <result property="id"    column="id"    />
+        <result property="recordId"    column="record_id"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="operationTime"    column="operation_time"    />
+        <result property="ipAddress"    column="ip_address"    />
+        <result property="userAgent"    column="user_agent"    />
+        <result property="operationResult"    column="operation_result"    />
+        <result property="errorMessage"    column="error_message"    />
+        <result property="recordTitle"    column="record_title"    />
+        <result property="fileName"    column="file_name"    />
+    </resultMap>
+
+    <sql id="selectFileOperationLogVo">
+        select id, record_id, operation_type, operator_id, operator_name, operation_time, 
+               ip_address, user_agent, operation_result, error_message 
+        from file_operation_logs
+    </sql>
+
+    <select id="selectFileOperationLogList" parameterType="FileOperationLog" resultMap="FileOperationLogResult">
+        <include refid="selectFileOperationLogVo"/>
+        <where>  
+            <if test="recordId != null  and recordId != ''"> and record_id = #{recordId}</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operatorId != null  and operatorId != ''"> and operator_id = #{operatorId}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="operationResult != null  and operationResult != ''"> and operation_result = #{operationResult}</if>
+        </where>
+        order by operation_time desc
+    </select>
+    
+    <select id="selectFileOperationLogById" parameterType="Long" resultMap="FileOperationLogResult">
+        <include refid="selectFileOperationLogVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="page" parameterType="Map" resultMap="FileOperationLogResult">
+        select fol.id, fol.record_id, fol.operation_type, fol.operator_id, fol.operator_name, 
+               fol.operation_time, fol.ip_address, fol.user_agent, fol.operation_result, 
+               fol.error_message, rr.title as record_title, rr.file_name
+        from file_operation_logs fol
+        left join research_records rr on fol.record_id = rr.id
+        <where>
+            <if test="recordId != null and recordId != ''">and fol.record_id = #{recordId}</if>
+            <if test="operationType != null and operationType != ''">and fol.operation_type = #{operationType}</if>
+            <if test="operatorId != null and operatorId != ''">and fol.operator_id = #{operatorId}</if>
+            <if test="operatorName != null and operatorName != ''">and fol.operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="operationResult != null and operationResult != ''">and fol.operation_result = #{operationResult}</if>
+            <if test="startTime != null and startTime != ''">and fol.operation_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">and fol.operation_time &lt;= #{endTime}</if>
+        </where>
+        order by fol.operation_time desc
+    </select>
+
+    <select id="selectFileOperationLogByRecordId" parameterType="String" resultMap="FileOperationLogResult">
+        <include refid="selectFileOperationLogVo"/>
+        where record_id = #{recordId}
+        order by operation_time desc
+    </select>
+
+    <select id="selectFileOperationLogByOperatorId" parameterType="String" resultMap="FileOperationLogResult">
+        <include refid="selectFileOperationLogVo"/>
+        where operator_id = #{operatorId}
+        order by operation_time desc
+    </select>
+        
+    <insert id="insertFileOperationLog" parameterType="FileOperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into file_operation_logs
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="recordId != null">record_id,</if>
+            <if test="operationType != null">operation_type,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null">operator_name,</if>
+            <if test="operationTime != null">operation_time,</if>
+            <if test="ipAddress != null">ip_address,</if>
+            <if test="userAgent != null">user_agent,</if>
+            <if test="operationResult != null">operation_result,</if>
+            <if test="errorMessage != null">error_message,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="recordId != null">#{recordId},</if>
+            <if test="operationType != null">#{operationType},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null">#{operatorName},</if>
+            <if test="operationTime != null">#{operationTime},</if>
+            <if test="ipAddress != null">#{ipAddress},</if>
+            <if test="userAgent != null">#{userAgent},</if>
+            <if test="operationResult != null">#{operationResult},</if>
+            <if test="errorMessage != null">#{errorMessage},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFileOperationLog" parameterType="FileOperationLog">
+        update file_operation_logs
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="recordId != null">record_id = #{recordId},</if>
+            <if test="operationType != null">operation_type = #{operationType},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="operationTime != null">operation_time = #{operationTime},</if>
+            <if test="ipAddress != null">ip_address = #{ipAddress},</if>
+            <if test="userAgent != null">user_agent = #{userAgent},</if>
+            <if test="operationResult != null">operation_result = #{operationResult},</if>
+            <if test="errorMessage != null">error_message = #{errorMessage},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFileOperationLogById" parameterType="Long">
+        delete from file_operation_logs where id = #{id}
+    </delete>
+
+    <delete id="deleteFileOperationLogByIds" parameterType="String">
+        delete from file_operation_logs where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="countByOperationType" parameterType="Map" resultType="Map">
+        select operation_type as operationType, count(1) as count
+        from file_operation_logs
+        <where>
+            <if test="startTime != null and startTime != ''">and operation_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">and operation_time &lt;= #{endTime}</if>
+            <if test="operatorId != null and operatorId != ''">and operator_id = #{operatorId}</if>
+        </where>
+        group by operation_type
+        order by count desc
+    </select>
+
+    <select id="countByOperator" parameterType="Map" resultType="Map">
+        select operator_id as operatorId, operator_name as operatorName, count(1) as count
+        from file_operation_logs
+        <where>
+            <if test="startTime != null and startTime != ''">and operation_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">and operation_time &lt;= #{endTime}</if>
+            <if test="operationType != null and operationType != ''">and operation_type = #{operationType}</if>
+        </where>
+        group by operator_id, operator_name
+        order by count desc
+    </select>
+
+    <select id="countByDate" parameterType="Map" resultType="Map">
+        select DATE(operation_time) as operationDate, count(1) as count
+        from file_operation_logs
+        <where>
+            <if test="startTime != null and startTime != ''">and operation_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">and operation_time &lt;= #{endTime}</if>
+            <if test="operationType != null and operationType != ''">and operation_type = #{operationType}</if>
+        </where>
+        group by DATE(operation_time)
+        order by operationDate desc
+    </select>
+</mapper>

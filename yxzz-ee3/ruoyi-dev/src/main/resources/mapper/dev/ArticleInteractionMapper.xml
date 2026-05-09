@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ArticleInteractionMapper">
+    
+    <!-- 文章收藏 ResultMap -->
+    <resultMap type="ArticleFavorite" id="ArticleFavoriteResult">
+        <result property="id"            column="id"              />
+        <result property="articleId"     column="article_id"      />
+        <result property="userId"        column="user_id"         />
+        <result property="favoriteTime"  column="favorite_time"   />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="delFlag"       column="del_flag"        />
+    </resultMap>
+
+    <!-- 文章点赞 ResultMap -->
+    <resultMap type="ArticleLike" id="ArticleLikeResult">
+        <result property="id"            column="id"              />
+        <result property="articleId"     column="article_id"      />
+        <result property="userId"        column="user_id"         />
+        <result property="likeTime"      column="like_time"       />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="delFlag"       column="del_flag"        />
+    </resultMap>
+
+    <!-- 文章浏览 ResultMap -->
+    <resultMap type="ArticleView" id="ArticleViewResult">
+        <result property="id"            column="id"              />
+        <result property="articleId"     column="article_id"      />
+        <result property="userId"        column="user_id"         />
+        <result property="ipAddress"     column="ip_address"      />
+        <result property="userAgent"     column="user_agent"      />
+        <result property="viewTime"      column="view_time"       />
+        <result property="readDuration"  column="read_duration"   />
+        <result property="isUnique"      column="is_unique"       />
+        <result property="createTime"    column="create_time"     />
+    </resultMap>
+
+    <!-- ============================================= -->
+    <!-- 文章收藏相关 SQL -->
+    <!-- ============================================= -->
+    
+    <!-- 检查用户是否已收藏文章 -->
+    <select id="checkArticleFavoriteExists" parameterType="map" resultType="int">
+        select count(1) from article_favorites 
+        where article_id = #{articleId} and user_id = #{userId} and del_flag = '0'
+    </select>
+    
+    <!-- 收藏文章 -->
+    <insert id="insertArticleFavorite" parameterType="ArticleFavorite">
+        insert into article_favorites
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">article_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="favoriteTime != null">favorite_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">#{articleId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="favoriteTime != null">#{favoriteTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+    
+    <!-- 取消收藏文章 -->
+    <update id="deleteArticleFavorite" parameterType="map">
+        update article_favorites set del_flag = '1'
+        where article_id = #{articleId} and user_id = #{userId}
+    </update>
+    
+    <!-- 查询用户收藏的文章列表 -->
+    <select id="selectFavoritesByUserId" parameterType="Long" resultMap="ArticleFavoriteResult">
+        select id, article_id, user_id, favorite_time, create_by, create_time, update_by, update_time, del_flag
+        from article_favorites 
+        where user_id = #{userId} and del_flag = '0'
+        order by favorite_time desc
+    </select>
+    
+    <!-- 统计文章收藏数量 -->
+    <select id="countArticleFavorites" parameterType="String" resultType="int">
+        select count(1) from article_favorites 
+        where article_id = #{articleId} and del_flag = '0'
+    </select>
+
+    <!-- ============================================= -->
+    <!-- 文章点赞相关 SQL -->
+    <!-- ============================================= -->
+    
+    <!-- 检查用户是否已点赞文章 -->
+    <select id="checkArticleLikeExists" parameterType="map" resultType="int">
+        select count(1) from article_likes 
+        where article_id = #{articleId} and user_id = #{userId} and del_flag = '0'
+    </select>
+    
+    <!-- 点赞文章 -->
+    <insert id="insertArticleLike" parameterType="ArticleLike">
+        insert into article_likes
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">article_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="likeTime != null">like_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">#{articleId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="likeTime != null">#{likeTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+    
+    <!-- 取消点赞文章 -->
+    <update id="deleteArticleLike" parameterType="map">
+        update article_likes set del_flag = '1'
+        where article_id = #{articleId} and user_id = #{userId}
+    </update>
+    
+    <!-- 查询用户点赞的文章列表 -->
+    <select id="selectLikesByUserId" parameterType="Long" resultMap="ArticleLikeResult">
+        select id, article_id, user_id, like_time, create_by, create_time, update_by, update_time, del_flag
+        from article_likes 
+        where user_id = #{userId} and del_flag = '0'
+        order by like_time desc
+    </select>
+    
+    <!-- 统计文章点赞数量 -->
+    <select id="countArticleLikes" parameterType="String" resultType="int">
+        select count(1) from article_likes 
+        where article_id = #{articleId} and del_flag = '0'
+    </select>
+
+    <!-- ============================================= -->
+    <!-- 文章浏览相关 SQL -->
+    <!-- ============================================= -->
+    
+    <!-- 记录文章浏览 -->
+    <insert id="insertArticleView" parameterType="ArticleView">
+        insert into article_views
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">article_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="ipAddress != null">ip_address,</if>
+            <if test="userAgent != null">user_agent,</if>
+            <if test="viewTime != null">view_time,</if>
+            <if test="readDuration != null">read_duration,</if>
+            <if test="isUnique != null">is_unique,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="articleId != null and articleId != ''">#{articleId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="ipAddress != null">#{ipAddress},</if>
+            <if test="userAgent != null">#{userAgent},</if>
+            <if test="viewTime != null">#{viewTime},</if>
+            <if test="readDuration != null">#{readDuration},</if>
+            <if test="isUnique != null">#{isUnique},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+    
+    <!-- 检查用户今日是否已浏览文章 -->
+    <select id="checkTodayViewExists" parameterType="map" resultType="int">
+        select count(1) from article_views 
+        where article_id = #{articleId} 
+        and DATE(view_time) = CURDATE()
+        <if test="userId != null">
+            and user_id = #{userId}
+        </if>
+        <if test="userId == null">
+            and ip_address = #{ipAddress}
+        </if>
+    </select>
+    
+    <!-- 统计文章浏览数量 -->
+    <select id="countArticleViews" parameterType="String" resultType="int">
+        select count(1) from article_views 
+        where article_id = #{articleId}
+    </select>
+    
+    <!-- 统计文章独立浏览数量 -->
+    <select id="countArticleUniqueViews" parameterType="String" resultType="int">
+        select count(1) from article_views 
+        where article_id = #{articleId} and is_unique = 1
+    </select>
+    
+    <!-- 查询文章浏览记录列表 -->
+    <select id="selectViewsByArticleId" parameterType="String" resultMap="ArticleViewResult">
+        select id, article_id, user_id, ip_address, user_agent, view_time, read_duration, is_unique, create_time
+        from article_views 
+        where article_id = #{articleId}
+        order by view_time desc
+    </select>
+
+</mapper>

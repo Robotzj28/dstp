@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectGitRepositoryMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectGitRepository" id="ProjectGitRepositoryResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="gitUrl"    column="git_url"    />
+        <result property="packageName"    column="package_name"    />
+        <result property="language"    column="language"    />
+        <result property="version"    column="version"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectProjectGitRepositoryVo">
+        select id, project_id, git_url, package_name, language, version, del_flag, create_by, create_time, update_by, update_time, remark from project_git_repositories
+    </sql>
+
+    <select id="selectProjectGitRepositoryList" parameterType="com.ruoyi.dev.domain.ProjectGitRepository" resultMap="ProjectGitRepositoryResult">
+        <include refid="selectProjectGitRepositoryVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="gitUrl != null  and gitUrl != ''"> and git_url like concat('%', #{gitUrl}, '%')</if>
+            <if test="packageName != null  and packageName != ''"> and package_name like concat('%', #{packageName}, '%')</if>
+            <if test="language != null  and language != ''"> and language = #{language}</if>
+            <if test="version != null  and version != ''"> and version = #{version}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectProjectGitRepositoryListWithParams" resultMap="ProjectGitRepositoryResult">
+        <include refid="selectProjectGitRepositoryVo"/>
+        <where>
+            del_flag = '0'
+            <if test="repository != null and repository.projectId != null"> and project_id = #{repository.projectId}</if>
+            <if test="repository != null and repository.gitUrl != null and repository.gitUrl != ''"> and git_url like concat('%', #{repository.gitUrl}, '%')</if>
+            <if test="repository != null and repository.packageName != null and repository.packageName != ''"> and package_name like concat('%', #{repository.packageName}, '%')</if>
+            <if test="repository != null and repository.language != null and repository.language != ''"> and language = #{repository.language}</if>
+            <if test="repository != null and repository.version != null and repository.version != ''"> and version = #{repository.version}</if>
+            <if test="params != null and params.keyword != null and params.keyword != ''"> 
+                and (git_url like concat('%', #{params.keyword}, '%') 
+                     or package_name like concat('%', #{params.keyword}, '%') 
+                     or remark like concat('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+        <choose>
+            <when test="params != null and params.orderBy != null and params.orderBy != ''">
+                order by ${params.orderBy}
+            </when>
+            <otherwise>
+                order by create_time desc
+            </otherwise>
+        </choose>
+    </select>
+    
+    <select id="selectProjectGitRepositoryById" parameterType="Long" resultMap="ProjectGitRepositoryResult">
+        <include refid="selectProjectGitRepositoryVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectByProjectIdAndGitUrl" resultMap="ProjectGitRepositoryResult">
+        <include refid="selectProjectGitRepositoryVo"/>
+        where project_id = #{projectId} and git_url = #{gitUrl} and del_flag = '0'
+    </select>
+
+    <select id="checkGitUrlExists" resultType="int">
+        select count(*) from project_git_repositories 
+        where project_id = #{projectId} and git_url = #{gitUrl} and del_flag = '0'
+        <if test="excludeId != null"> and id != #{excludeId}</if>
+    </select>
+
+    <select id="countByProjectId" resultType="int">
+        select count(*) from project_git_repositories 
+        where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="countByLanguage" resultType="map">
+        select language, count(*) as count 
+        from project_git_repositories 
+        where project_id = #{projectId} and del_flag = '0' and language is not null and language != ''
+        group by language
+        order by count desc
+    </select>
+        
+    <insert id="insertProjectGitRepository" parameterType="com.ruoyi.dev.domain.ProjectGitRepository" useGeneratedKeys="true" keyProperty="id">
+        insert into project_git_repositories
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="gitUrl != null and gitUrl != ''">git_url,</if>
+            <if test="packageName != null">package_name,</if>
+            <if test="language != null">language,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="gitUrl != null and gitUrl != ''">#{gitUrl},</if>
+            <if test="packageName != null">#{packageName},</if>
+            <if test="language != null">#{language},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectGitRepository" parameterType="com.ruoyi.dev.domain.ProjectGitRepository">
+        update project_git_repositories
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="gitUrl != null and gitUrl != ''">git_url = #{gitUrl},</if>
+            <if test="packageName != null">package_name = #{packageName},</if>
+            <if test="language != null">language = #{language},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectGitRepositoryById" parameterType="Long">
+        update project_git_repositories set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectGitRepositoryByIds" parameterType="String">
+        update project_git_repositories set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

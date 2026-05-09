@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  社区标签 Mapper XML
+  表：community_tag（id/name/use_count/del_flag/...）
+-->
+<mapper namespace="com.ruoyi.dev.mapper.creation.CommunityTagMapper">
+
+    <!-- 标签列表（返回 map） -->
+    <select id="selectTags" resultType="map">
+        SELECT id, name, use_count AS useCount
+        FROM community_tag
+        WHERE del_flag = 0
+        ORDER BY name ASC
+    </select>
+
+    <!-- 热门标签（返回 map） -->
+    <select id="selectHotTags" resultType="map">
+        SELECT id, name, use_count AS useCount
+        FROM community_tag
+        WHERE del_flag = 0
+        ORDER BY use_count DESC
+        LIMIT 20
+    </select>
+
+</mapper>

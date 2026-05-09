@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RuleConfigProductivityMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.RuleConfigProductivity" id="RuleConfigProductivityResult">
+        <id property="id" column="id"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="yearlyValue" column="yearly_value"/>
+        <result property="monthlyWorkDays" column="monthly_work_days"/>
+        <result property="monthlyValue" column="monthly_value"/>
+        <result property="monthlyProductivityValue" column="monthly_productivity_value"/>
+        <result property="dailyValue" column="daily_value"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    
+    <sql id="selectRuleConfigProductivityVo">
+        select id, rule_id, yearly_value, monthly_work_days, monthly_value, 
+               monthly_productivity_value, daily_value, remark, create_time, update_time
+        from rule_config_productivity
+    </sql>
+    
+    <select id="selectRuleConfigProductivityList" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity" resultMap="RuleConfigProductivityResult">
+        <include refid="selectRuleConfigProductivityVo"/>
+    </select>
+    
+    <select id="selectRuleConfigProductivityById" parameterType="Long" resultMap="RuleConfigProductivityResult">
+        <include refid="selectRuleConfigProductivityVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectByRuleId" parameterType="Long" resultMap="RuleConfigProductivityResult">
+        <include refid="selectRuleConfigProductivityVo"/>
+        where rule_id = #{ruleId}
+    </select>
+    
+    <insert id="insertRuleConfigProductivity" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity" useGeneratedKeys="true" keyProperty="id">
+        insert into rule_config_productivity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">rule_id,</if>
+            <if test="yearlyValue != null">yearly_value,</if>
+            <if test="monthlyWorkDays != null">monthly_work_days,</if>
+            <if test="monthlyValue != null">monthly_value,</if>
+            <if test="monthlyProductivityValue != null">monthly_productivity_value,</if>
+            <if test="dailyValue != null">daily_value,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="yearlyValue != null">#{yearlyValue},</if>
+            <if test="monthlyWorkDays != null">#{monthlyWorkDays},</if>
+            <if test="monthlyValue != null">#{monthlyValue},</if>
+            <if test="monthlyProductivityValue != null">#{monthlyProductivityValue},</if>
+            <if test="dailyValue != null">#{dailyValue},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    
+    <update id="updateRuleConfigProductivity" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity">
+        update rule_config_productivity
+        <set>
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="yearlyValue != null">yearly_value = #{yearlyValue},</if>
+            <if test="monthlyWorkDays != null">monthly_work_days = #{monthlyWorkDays},</if>
+            <if test="monthlyValue != null">monthly_value = #{monthlyValue},</if>
+            <if test="monthlyProductivityValue != null">monthly_productivity_value = #{monthlyProductivityValue},</if>
+            <if test="dailyValue != null">daily_value = #{dailyValue},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteRuleConfigProductivityById" parameterType="Long">
+        delete from rule_config_productivity where id = #{id}
+    </delete>
+    
+    <delete id="deleteRuleConfigProductivityByIds" parameterType="Long[]">
+        delete from rule_config_productivity where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <!-- 以下为基础CRUD方法实现 -->
+    
+    <select id="selectById" parameterType="Long" resultMap="RuleConfigProductivityResult">
+        <include refid="selectRuleConfigProductivityVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity" resultMap="RuleConfigProductivityResult">
+        <include refid="selectRuleConfigProductivityVo"/>
+    </select>
+    
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity" useGeneratedKeys="true" keyProperty="id">
+        insert into rule_config_productivity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">rule_id,</if>
+            <if test="yearlyValue != null">yearly_value,</if>
+            <if test="monthlyWorkDays != null">monthly_work_days,</if>
+            <if test="monthlyValue != null">monthly_value,</if>
+            <if test="monthlyProductivityValue != null">monthly_productivity_value,</if>
+            <if test="dailyValue != null">daily_value,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="yearlyValue != null">#{yearlyValue},</if>
+            <if test="monthlyWorkDays != null">#{monthlyWorkDays},</if>
+            <if test="monthlyValue != null">#{monthlyValue},</if>
+            <if test="monthlyProductivityValue != null">#{monthlyProductivityValue},</if>
+            <if test="dailyValue != null">#{dailyValue},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.RuleConfigProductivity">
+        update rule_config_productivity
+        <set>
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="yearlyValue != null">yearly_value = #{yearlyValue},</if>
+            <if test="monthlyWorkDays != null">monthly_work_days = #{monthlyWorkDays},</if>
+            <if test="monthlyValue != null">monthly_value = #{monthlyValue},</if>
+            <if test="monthlyProductivityValue != null">monthly_productivity_value = #{monthlyProductivityValue},</if>
+            <if test="dailyValue != null">daily_value = #{dailyValue},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="Long">
+        delete from rule_config_productivity where id = #{id}
+    </delete>
+    
+    <delete id="deleteByRuleId" parameterType="Long">
+        delete from rule_config_productivity where id = #{ruleId}
+    </delete>
+</mapper>

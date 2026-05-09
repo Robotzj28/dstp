@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 社区评论 Mapper XML -->
+<mapper namespace="com.ruoyi.dev.mapper.creation.CommunityCommentMapper">
+
+    <!-- 结果映射：评论实体 -->
+    <resultMap id="CommunityCommentResult" type="com.ruoyi.dev.domain.community.CommunityComment">
+        <id property="id" column="id"/>
+        <result property="articleId" column="article_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="content" column="content"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="rootId" column="root_id"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="authorName" column="author_name"/>
+        <result property="authorAvatar" column="author_avatar"/>
+    </resultMap>
+
+    <!-- 根据文章ID查询评论（联表用户信息） -->
+    <select id="selectCommentsByArticleId" parameterType="long" resultMap="CommunityCommentResult">
+        SELECT
+            cc.id, cc.article_id, cc.user_id, cc.content,
+            cc.parent_id, cc.root_id, cc.status, cc.create_time, cc.update_time,
+            su.nick_name AS author_name, su.avatar AS author_avatar
+        FROM community_comment cc
+        LEFT JOIN sys_user su ON su.user_id = cc.user_id
+        WHERE cc.article_id = #{articleId}
+          AND cc.status = 'active'
+        ORDER BY COALESCE(cc.root_id, cc.id) ASC, COALESCE(cc.parent_id, 0) ASC, cc.create_time ASC
+    </select>
+
+    <!-- 根据ID查询评论 -->
+    <select id="selectCommentById" parameterType="long" resultMap="CommunityCommentResult">
+        SELECT
+            cc.id, cc.article_id, cc.user_id, cc.content,
+            cc.parent_id, cc.root_id, cc.status, cc.create_time, cc.update_time,
+            su.nick_name AS author_name, su.avatar AS author_avatar
+        FROM community_comment cc
+        LEFT JOIN sys_user su ON su.user_id = cc.user_id
+        WHERE cc.id = #{id}
+    </select>
+
+    <!-- 新增评论 -->
+    <insert id="insertComment" parameterType="com.ruoyi.dev.domain.community.CommunityComment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO community_comment
+        (article_id, user_id, content, parent_id, root_id, status, create_time, update_time)
+        VALUES
+        (#{articleId}, #{userId}, #{content}, #{parentId}, #{rootId}, 'active', NOW(), NOW())
+    </insert>
+
+    <!-- 隐藏评论（逻辑删除） -->
+    <update id="hideComment" parameterType="long">
+        UPDATE community_comment
+        SET status = 'hidden', update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

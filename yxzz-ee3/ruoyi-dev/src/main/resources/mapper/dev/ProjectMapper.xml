@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectMapper">
+    
+    <resultMap type="Project" id="ProjectResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="appName"    column="app_name"    />
+        <result property="appType"    column="app_type"    />
+        <result property="description"    column="description"    />
+        <result property="appDescription"    column="app_description"    />
+        <result property="location"    column="location"    />
+        <result property="icon"    column="icon"    />
+        <result property="techStack"    column="tech_stack"    />
+        <result property="customFields"    column="custom_fields"    />
+        <result property="templateId"    column="template_id"    />
+        <result property="versionControl"    column="version_control"    />
+        <result property="teamCollaboration"    column="team_collaboration"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectProjectVo">
+        select id, name, app_name, app_type, description, app_description, location, icon, tech_stack, custom_fields, template_id, version_control, team_collaboration, status, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark from projects
+    </sql>
+
+    <sql id="selectProjectWithAliasVo">
+        select p.id, p.name, p.app_name, p.app_type, p.description, p.app_description, p.location, p.icon, p.tech_stack, p.custom_fields, p.template_id, p.version_control, p.team_collaboration, p.status, p.del_flag, p.create_by, p.create_user_id, p.create_time, p.update_by, p.update_user_id, p.update_time, p.remark
+    </sql>
+
+    <select id="selectProjectList" parameterType="Project" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat('%', #{appName}, '%')</if>
+            <if test="appType != null  and appType != ''"> and app_type = #{appType}</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+            </if>
+            and del_flag = '0'
+        </where>
+        <if test="params.sortBy != null and params.sortBy != ''">
+            order by ${params.sortBy}
+            <if test="params.sortOrder != null and params.sortOrder != ''">
+                ${params.sortOrder}
+            </if>
+        </if>
+        <if test="params.sortBy == null or params.sortBy == ''">
+            order by create_time desc
+        </if>
+    </select>
+    
+    <select id="selectProjectListWithParams" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        <where>  
+            <if test="project.name != null and project.name != ''"> and name like concat('%', #{project.name}, '%')</if>
+            <if test="project.appName != null and project.appName != ''"> and app_name like concat('%', #{project.appName}, '%')</if>
+            <if test="project.appType != null and project.appType != ''"> and app_type = #{project.appType}</if>
+            <if test="project.description != null and project.description != ''"> and description like concat('%', #{project.description}, '%')</if>
+            <if test="project.status != null and project.status != ''"> and status = #{project.status}</if>
+
+            
+            <!-- 参数化查询条件 -->
+            <if test="params.type != null and params.type != ''"> and app_type = #{params.type}</if>
+            <if test="params.keyword != null and params.keyword != ''"> 
+                and (name like concat('%', #{params.keyword}, '%') 
+                     or description like concat('%', #{params.keyword}, '%')
+                     or app_name like concat('%', #{params.keyword}, '%'))
+            </if>
+
+            <if test="params.startDate != null and params.startDate != ''">
+                and date_format(create_time,'%Y-%m-%d') &gt;= #{params.startDate}
+            </if>
+            <if test="params.endDate != null and params.endDate != ''">
+                and date_format(create_time,'%Y-%m-%d') &lt;= #{params.endDate}
+            </if>
+            
+            <!-- 标签过滤 -->
+            <if test="params.tagIds != null and params.tagIds != ''">
+                and id in (
+                    select ptr.project_id from project_tag_relations ptr 
+                    where ptr.tag_id in 
+                    <foreach item="tagId" collection="params.tagIds.split(',')" open="(" separator="," close=")">
+                        #{tagId}
+                    </foreach>
+                )
+            </if>
+            
+            and del_flag = '0'
+        </where>
+        
+        <!-- 排序 -->
+        <choose>
+            <when test="params.sortBy != null and params.sortBy != ''">
+                order by ${params.sortBy}
+                <if test="params.sortOrder != null and params.sortOrder != ''">
+                    ${params.sortOrder}
+                </if>
+            </when>
+            <otherwise>
+                order by create_time desc
+            </otherwise>
+        </choose>
+    </select>
+    
+    <select id="selectProjectById" parameterType="Long" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectProjectsByCreatorId" parameterType="Long" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where create_user_id = #{creatorId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectsByStatus" parameterType="String" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where status = #{status} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectsByAppType" parameterType="String" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where app_type = #{appType} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="searchProjectsByKeyword" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where (name like concat('%', #{keyword}, '%') 
+               or description like concat('%', #{keyword}, '%')
+               or app_name like concat('%', #{keyword}, '%'))
+        and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="selectRecentProjects" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where del_flag = '0'
+        order by update_time desc
+        limit #{limit}
+    </select>
+
+    <select id="selectPopularProjects" resultMap="ProjectResult">
+        <include refid="selectProjectWithAliasVo"/>
+        from projects p left join project_statistics ps on p.id = ps.project_id
+        where p.del_flag = '0'
+        order by ps.view_count desc, ps.follow_count desc
+        limit #{limit}
+    </select>
+
+    <select id="searchProjectsByTags" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        <where>
+            <if test="tagIds != null and tagIds.length > 0">
+                and id in (
+                    select ptr.project_id from project_tag_relations ptr 
+                    where ptr.tag_id in 
+                    <foreach item="tagId" collection="tagIds" open="(" separator="," close=")">
+                        #{tagId}
+                    </foreach>
+                )
+            </if>
+            <if test="keyword != null and keyword != ''"> 
+                and (name like concat('%', #{keyword}, '%') 
+                     or description like concat('%', #{keyword}, '%')
+                     or app_name like concat('%', #{keyword}, '%'))
+            </if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <update id="updateViewCount">
+        update projects set 
+            update_time = now()
+        where id = #{id} and del_flag = '0'
+    </update>
+
+    <select id="selectMyCreatedProjects" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        p
+        <where>
+            and p.create_user_id = #{userId}
+            and p.del_flag = '0'
+            <if test="name != null and name != ''">
+                and p.name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and p.status = #{status}
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+
+    <select id="selectMyFollowedProjects" resultMap="ProjectResult">
+        <include refid="selectProjectWithAliasVo"/>
+        from projects p inner join project_follows pf on p.id = pf.project_id
+        <where>
+            and pf.user_id = #{userId}
+            and pf.del_flag = '0'
+            and p.del_flag = '0'
+            <if test="name != null and name != ''">
+                and p.name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and p.status = #{status}
+            </if>
+        </where>
+        order by pf.follow_time desc
+    </select>
+
+    <select id="selectSharedToMeProjects" resultMap="ProjectResult">
+        <include refid="selectProjectWithAliasVo"/>
+        from projects p inner join project_shares ps on p.id = ps.project_id
+        <where>
+            and ps.recipient_user_id = #{userId}
+            and ps.del_flag = '0'
+            and p.del_flag = '0'
+            <if test="name != null and name != ''">
+                and p.name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and p.status = #{status}
+            </if>
+        </where>
+        order by ps.accept_time desc
+    </select>
+
+    <select id="countProjectsByStatus" resultType="int">
+        select count(*) from projects 
+        where status = #{status} and del_flag = '0'
+    </select>
+
+    <select id="countProjectsByCreatorId" resultType="int">
+        select count(*) from projects 
+        where create_user_id = #{creatorId} and del_flag = '0'
+    </select>
+
+    <insert id="insertProject" parameterType="Project" useGeneratedKeys="true" keyProperty="id">
+        insert into projects
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="appType != null">app_type,</if>
+            <if test="description != null">description,</if>
+            <if test="appDescription != null">app_description,</if>
+            <if test="location != null">location,</if>
+            <if test="icon != null">icon,</if>
+            <if test="techStack != null">tech_stack,</if>
+            <if test="customFields != null">custom_fields,</if>
+            <if test="templateId != null">template_id,</if>
+            <if test="versionControl != null">version_control,</if>
+            <if test="teamCollaboration != null">team_collaboration,</if>
+            <if test="status != null">status,</if>
+
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="appType != null">#{appType},</if>
+            <if test="description != null">#{description},</if>
+            <if test="appDescription != null">#{appDescription},</if>
+            <if test="location != null">#{location},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="techStack != null">#{techStack},</if>
+            <if test="customFields != null">#{customFields},</if>
+            <if test="templateId != null">#{templateId},</if>
+            <if test="versionControl != null">#{versionControl},</if>
+            <if test="teamCollaboration != null">#{teamCollaboration},</if>
+            <if test="status != null">#{status},</if>
+
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProject" parameterType="Project">
+        update projects
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="appType != null">app_type = #{appType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="appDescription != null">app_description = #{appDescription},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="techStack != null">tech_stack = #{techStack},</if>
+            <if test="customFields != null">custom_fields = #{customFields},</if>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="versionControl != null">version_control = #{versionControl},</if>
+            <if test="teamCollaboration != null">team_collaboration = #{teamCollaboration},</if>
+            <if test="status != null">status = #{status},</if>
+
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectById" parameterType="Long">
+        update projects set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectByIds" parameterType="String">
+        update projects set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据关键词搜索项目 -->
+    <select id="selectProjectListByKeyword" parameterType="String" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            and (name like concat('%', #{keyword}, '%') 
+                 or app_name like concat('%', #{keyword}, '%')
+                 or description like concat('%', #{keyword}, '%')
+                 or app_description like concat('%', #{keyword}, '%')
+                 or tech_stack like concat('%', #{keyword}, '%'))
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 根据状态查询项目列表 -->
+    <select id="selectProjectListByStatus" parameterType="String" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where del_flag = '0'
+        <if test="status != null and status != ''">
+            and status = #{status}
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 根据应用类型查询项目列表 -->
+    <select id="selectProjectListByAppType" parameterType="String" resultMap="ProjectResult">
+        <include refid="selectProjectVo"/>
+        where del_flag = '0'
+        <if test="appType != null and appType != ''">
+            and app_type = #{appType}
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 根据标签查询项目列表 -->
+    <select id="selectProjectListByTags" resultMap="ProjectResult">
+        select distinct p.id, p.name, p.app_name, p.app_type, p.description, p.app_description, p.location, p.icon, 
+               p.tech_stack, p.custom_fields, p.template_id, p.version_control, p.team_collaboration, p.status, 
+               p.del_flag, p.create_by, p.create_user_id, p.create_time, p.update_by, p.update_user_id, p.update_time, p.remark
+        from projects p
+        inner join project_tags pt on p.id = pt.project_id
+        where p.del_flag = '0'
+        <if test="tagIds != null and tagIds.length > 0">
+            and pt.tag_id in
+            <foreach item="tagId" collection="tagIds" open="(" separator="," close=")">
+                #{tagId}
+            </foreach>
+        </if>
+        order by p.create_time desc
+    </select>
+
+    <!-- 统计项目总数 -->
+    <select id="countProjects" resultType="int">
+        select count(*) from projects where del_flag = '0'
+    </select>
+
+</mapper> 

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectReviewItemMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectReviewItem" id="ProjectReviewItemResult">
+        <result property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="reviewTypeId" column="review_type_id"/>
+        <result property="reviewTypeName" column="review_type_name"/>
+        <result property="status" column="status"/>
+        <result property="reviewMethod" column="review_method"/>
+        <result property="reviewRound" column="review_round"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="reviewComments" column="review_comments"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUserId" column="update_user_id"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    
+    <sql id="selectProjectReviewItemVo">
+        select id, application_id, review_type_id, review_type_name, status, review_method, review_round, 
+               review_comments, review_time, create_by, create_user_id, create_time, update_by, 
+               update_user_id, update_time, del_flag 
+        from project_review_item
+    </sql>
+    
+    <select id="selectProjectReviewItemList" parameterType="com.ruoyi.dev.domain.ProjectReviewItem" resultMap="ProjectReviewItemResult">
+        <include refid="selectProjectReviewItemVo"/>
+        <where>
+            <if test="applicationId != null"> and application_id = #{applicationId}</if>
+            <if test="reviewTypeId != null"> and review_type_id = #{reviewTypeId}</if>
+            <if test="status != null"> and status = #{status}</if>
+            <if test="reviewMethod != null"> and review_method = #{reviewMethod}</if>
+            <if test="reviewRound != null"> and review_round = #{reviewRound}</if>
+            <if test="delFlag != null"> and del_flag = #{delFlag}</if>
+        </where>
+    </select>
+    
+    <select id="selectProjectReviewItemByApplicationId" parameterType="Long" resultMap="ProjectReviewItemResult">
+        <include refid="selectProjectReviewItemVo"/>
+        where application_id = #{applicationId}
+    </select>
+    
+    <select id="selectProjectReviewItemByTypeAndApp" resultMap="ProjectReviewItemResult">
+        <include refid="selectProjectReviewItemVo"/>
+        where application_id = #{applicationId}
+        and review_type_id = #{reviewTypeId}
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectReviewItemResult">
+        <include refid="selectProjectReviewItemVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectReviewItem" useGeneratedKeys="true" keyProperty="id">
+        insert into project_review_item(
+            application_id, review_type_id, review_type_name, status, 
+            review_method, review_round, review_comments, review_time, 
+            create_by, create_user_id, create_time, update_by, 
+            update_user_id, update_time, del_flag
+        ) values (
+            #{applicationId}, #{reviewTypeId}, #{reviewTypeName}, #{status}, 
+            #{reviewMethod}, #{reviewRound}, #{reviewComments}, #{reviewTime}, 
+            #{createBy}, #{createUserId}, #{createTime}, #{updateBy}, 
+            #{updateUserId}, #{updateTime}, #{delFlag}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectReviewItem">
+        update project_review_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="reviewTypeId != null">review_type_id = #{reviewTypeId},</if>
+            <if test="reviewTypeName != null">review_type_name = #{reviewTypeName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="reviewMethod != null">review_method = #{reviewMethod},</if>
+            <if test="reviewRound != null">review_round = #{reviewRound},</if>
+            <if test="reviewComments != null">review_comments = #{reviewComments},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag}</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_review_item where id = #{id}
+    </delete>
+</mapper>

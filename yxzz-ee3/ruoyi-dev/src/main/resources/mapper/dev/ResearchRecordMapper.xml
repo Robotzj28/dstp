@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ResearchRecordMapper">
+    
+    <resultMap type="ResearchRecord" id="ResearchRecordResult">
+        <result property="id"    column="id"    />
+        <result property="scenarioId"    column="scenario_id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="title"    column="title"    />
+        <result property="researchType"    column="research_type"    />
+        <result property="description"    column="description"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="fileExtension"    column="file_extension"    />
+        <result property="uploader"    column="uploader"    />
+        <result property="uploaderId"    column="uploader_id"    />
+        <result property="uploadTime"    column="upload_time"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="downloadCount"    column="download_count"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectResearchRecordVo">
+        select id, scenario_id, project_id, title, research_type, description, file_name, file_url, 
+               file_size, file_type, file_extension, uploader, uploader_id, upload_time, view_count, 
+               download_count, del_flag, create_by, create_user_id, create_time, update_by, 
+               update_user_id, update_time 
+        from research_records
+    </sql>
+
+    <select id="selectResearchRecordList" parameterType="ResearchRecord" resultMap="ResearchRecordResult">
+        <include refid="selectResearchRecordVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="scenarioId != null "> and scenario_id = #{scenarioId}</if>
+            <if test="projectId != null  and projectId != ''"> and project_id = #{projectId}</if>
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="researchType != null  and researchType != ''"> and research_type = #{researchType}</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="uploader != null  and uploader != ''"> and uploader like concat('%', #{uploader}, '%')</if>
+            <if test="uploaderId != null  and uploaderId != ''"> and uploader_id = #{uploaderId}</if>
+        </where>
+        order by upload_time desc
+    </select>
+    
+    <select id="selectResearchRecordById" parameterType="String" resultMap="ResearchRecordResult">
+        <include refid="selectResearchRecordVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="page" parameterType="Map" resultMap="ResearchRecordResult">
+        <include refid="selectResearchRecordVo"/>
+        <where>
+            del_flag = '0'
+            <if test="scenarioId != null">and scenario_id = #{scenarioId}</if>
+            <if test="projectId != null and projectId != ''">and project_id = #{projectId}</if>
+            <if test="researchType != null and researchType != ''">and research_type = #{researchType}</if>
+            <if test="keyword != null and keyword != ''">
+                and (title like concat('%', #{keyword}, '%') 
+                     or description like concat('%', #{keyword}, '%')
+                     or file_name like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by upload_time desc
+    </select>
+
+    <select id="selectResearchRecordListByScenarioId" parameterType="Long" resultMap="ResearchRecordResult">
+        <include refid="selectResearchRecordVo"/>
+        where scenario_id = #{scenarioId} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <select id="selectResearchRecordListByProjectId" parameterType="String" resultMap="ResearchRecordResult">
+        <include refid="selectResearchRecordVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by upload_time desc
+    </select>
+        
+    <insert id="insertResearchRecord" parameterType="ResearchRecord">
+        insert into research_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="scenarioId != null">scenario_id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="title != null">title,</if>
+            <if test="researchType != null">research_type,</if>
+            <if test="description != null">description,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="fileExtension != null">file_extension,</if>
+            <if test="uploader != null">uploader,</if>
+            <if test="uploaderId != null">uploader_id,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="downloadCount != null">download_count,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="scenarioId != null">#{scenarioId},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="researchType != null">#{researchType},</if>
+            <if test="description != null">#{description},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="fileExtension != null">#{fileExtension},</if>
+            <if test="uploader != null">#{uploader},</if>
+            <if test="uploaderId != null">#{uploaderId},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="downloadCount != null">#{downloadCount},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateResearchRecord" parameterType="ResearchRecord">
+        update research_records
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null">title = #{title},</if>
+            <if test="researchType != null">research_type = #{researchType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteResearchRecordById" parameterType="String">
+        update research_records set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteResearchRecordByIds" parameterType="String">
+        update research_records set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="increaseViewCount" parameterType="String">
+        update research_records set view_count = view_count + 1 where id = #{id}
+    </update>
+
+    <update id="increaseDownloadCount" parameterType="String">
+        update research_records set download_count = download_count + 1 where id = #{id}
+    </update>
+
+    <select id="countByScenarioId" parameterType="Long" resultType="int">
+        select count(1) from research_records where scenario_id = #{scenarioId} and del_flag = '0'
+    </select>
+
+    <select id="countByProjectId" parameterType="String" resultType="int">
+        select count(1) from research_records where project_id = #{projectId} and del_flag = '0'
+    </select>
+</mapper>

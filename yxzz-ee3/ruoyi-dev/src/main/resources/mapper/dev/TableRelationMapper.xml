@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TableRelationMapper">
+    
+    <resultMap type="TableRelation" id="TableRelationResult">
+        <result property="id"               column="id" />
+        <result property="projectId"        column="project_id" />
+        <result property="endpointId"       column="endpoint_id" />
+        <result property="moduleId"         column="module_id" />
+        <result property="menuId"           column="menu_id" />
+        <result property="functionId"       column="function_id" />
+        <result property="type"             column="type" />
+        <result property="fileName"         column="file_name" />
+        <result property="fileUrl"          column="file_url" />
+        <result property="fileSize"         column="file_size" />
+        <result property="dataJson"         column="data_json" />
+        <result property="createBy"         column="create_by" />
+        <result property="createTime"       column="create_time" />
+        <result property="updateBy"         column="update_by" />
+        <result property="updateTime"       column="update_time" />
+        <result property="remark"           column="remark" />
+        <result property="delFlag"          column="del_flag" />
+        <result property="createUserId"     column="create_user_id" />
+        <result property="updateUserId"     column="update_user_id" />
+    </resultMap>
+
+    <sql id="selectTableRelationVo">
+        select id, project_id, endpoint_id, module_id, menu_id, function_id, type, file_name, file_url, file_size, data_json, create_by, create_time, update_by, update_time, remark, del_flag, create_user_id, update_user_id from table_relations
+    </sql>
+
+    <select id="selectTableRelationList" parameterType="TableRelationQueryRequest" resultMap="TableRelationResult">
+        <include refid="selectTableRelationVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="endpointId != null">
+                and endpoint_id = #{endpointId}
+            </if>
+            <if test="moduleId != null">
+                and module_id = #{moduleId}
+            </if>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="functionId != null">
+                and function_id = #{functionId}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+            <if test="fileName != null and fileName != ''">
+                and file_name like concat('%', #{fileName}, '%')
+            </if>
+        </where>
+        order by ${orderByClause}
+    </select>
+    
+    <select id="selectTableRelationById" parameterType="Long" resultMap="TableRelationResult">
+        <include refid="selectTableRelationVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectTableRelationByCompositeId" parameterType="TableRelationDetailRequest" resultMap="TableRelationResult">
+        <include refid="selectTableRelationVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="endpointId != null">
+                and endpoint_id = #{endpointId}
+            </if>
+            <if test="moduleId != null">
+                and module_id = #{moduleId}
+            </if>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="functionId != null">
+                and function_id = #{functionId}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+        </where>
+        limit 1
+    </select>
+        
+    <insert id="insertTableRelation" parameterType="TableRelation" useGeneratedKeys="true" keyProperty="id">
+        insert into table_relations
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="endpointId != null">endpoint_id,</if>
+            <if test="moduleId != null">module_id,</if>
+            <if test="menuId != null">menu_id,</if>
+            <if test="functionId != null">function_id,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="dataJson != null">data_json,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="endpointId != null">#{endpointId},</if>
+            <if test="moduleId != null">#{moduleId},</if>
+            <if test="menuId != null">#{menuId},</if>
+            <if test="functionId != null">#{functionId},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="dataJson != null">#{dataJson},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTableRelation" parameterType="TableRelation">
+        update table_relations
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="endpointId != null">endpoint_id = #{endpointId},</if>
+            <if test="moduleId != null">module_id = #{moduleId},</if>
+            <if test="menuId != null">menu_id = #{menuId},</if>
+            <if test="functionId != null">function_id = #{functionId},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="dataJson != null">data_json = #{dataJson},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateTableRelationByCompositeId" parameterType="TableRelation">
+        update table_relations
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="dataJson != null">data_json = #{dataJson},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+        </trim>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="endpointId != null">
+                and endpoint_id = #{endpointId}
+            </if>
+            <if test="moduleId != null">
+                and module_id = #{moduleId}
+            </if>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="functionId != null">
+                and function_id = #{functionId}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+        </where>
+    </update>
+
+    <delete id="deleteTableRelationById" parameterType="Long">
+        update table_relations set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteTableRelationByCompositeId" parameterType="TableRelationDetailRequest">
+        update table_relations set del_flag = '2'
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="endpointId != null">
+                and endpoint_id = #{endpointId}
+            </if>
+            <if test="moduleId != null">
+                and module_id = #{moduleId}
+            </if>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="functionId != null">
+                and function_id = #{functionId}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+        </where>
+    </delete>
+
+    <delete id="deleteTableRelationByIds" parameterType="String">
+        update table_relations set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="checkFileNameUnique" parameterType="TableRelation" resultType="int">
+        select count(1) from table_relations
+        <where>
+            del_flag = '0'
+            and file_name = #{fileName}
+            <if test="id != null">
+                and id != #{id}
+            </if>
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="endpointId != null">
+                and endpoint_id = #{endpointId}
+            </if>
+            <if test="moduleId != null">
+                and module_id = #{moduleId}
+            </if>
+            <if test="menuId != null">
+                and menu_id = #{menuId}
+            </if>
+            <if test="functionId != null">
+                and function_id = #{functionId}
+            </if>
+            <if test="type != null and type != ''">
+                and type = #{type}
+            </if>
+        </where>
+    </select>
+
+</mapper>

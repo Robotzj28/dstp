@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.AnalysisRequirementRelationMapper">
+    
+    <resultMap type="AnalysisRequirementRelation" id="AnalysisRequirementRelationResult">
+        <result property="id"    column="id"    />
+        <result property="analysisId"    column="analysis_id"    />
+        <result property="requirementId"    column="requirement_id"    />
+        <result property="requirementName"    column="requirement_name"    />
+        <result property="relationType"    column="relation_type"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectAnalysisRequirementRelationVo">
+        select id, analysis_id, requirement_id, requirement_name, relation_type, create_time from analysis_requirement_relation
+    </sql>
+
+    <select id="selectAnalysisRequirementRelationList" parameterType="AnalysisRequirementRelation" resultMap="AnalysisRequirementRelationResult">
+        <include refid="selectAnalysisRequirementRelationVo"/>
+        <where>  
+            <if test="analysisId != null "> and analysis_id = #{analysisId}</if>
+            <if test="requirementId != null "> and requirement_id = #{requirementId}</if>
+            <if test="requirementName != null  and requirementName != ''"> and requirement_name like concat('%', #{requirementName}, '%')</if>
+            <if test="relationType != null  and relationType != ''"> and relation_type = #{relationType}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectAnalysisRequirementRelationById" parameterType="Long" resultMap="AnalysisRequirementRelationResult">
+        <include refid="selectAnalysisRequirementRelationVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByAnalysisId" parameterType="Long" resultMap="AnalysisRequirementRelationResult">
+        <include refid="selectAnalysisRequirementRelationVo"/>
+        where analysis_id = #{analysisId}
+        order by create_time desc
+    </select>
+
+    <select id="selectByRequirementId" parameterType="Long" resultMap="AnalysisRequirementRelationResult">
+        <include refid="selectAnalysisRequirementRelationVo"/>
+        where requirement_id = #{requirementId}
+        order by create_time desc
+    </select>
+        
+    <insert id="insertAnalysisRequirementRelation" parameterType="AnalysisRequirementRelation" useGeneratedKeys="true" keyProperty="id">
+        insert into analysis_requirement_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="analysisId != null">analysis_id,</if>
+            <if test="requirementId != null">requirement_id,</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name,</if>
+            <if test="relationType != null and relationType != ''">relation_type,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="analysisId != null">#{analysisId},</if>
+            <if test="requirementId != null">#{requirementId},</if>
+            <if test="requirementName != null and requirementName != ''">#{requirementName},</if>
+            <if test="relationType != null and relationType != ''">#{relationType},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertAnalysisRequirementRelation" parameterType="list">
+        insert into analysis_requirement_relation(analysis_id, requirement_id, requirement_name, relation_type, create_time) values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.analysisId}, #{item.requirementId}, #{item.requirementName}, #{item.relationType}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateAnalysisRequirementRelation" parameterType="AnalysisRequirementRelation">
+        update analysis_requirement_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="analysisId != null">analysis_id = #{analysisId},</if>
+            <if test="requirementId != null">requirement_id = #{requirementId},</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name = #{requirementName},</if>
+            <if test="relationType != null and relationType != ''">relation_type = #{relationType},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateRequirementNameByRequirementId">
+        update analysis_requirement_relation 
+        set requirement_name = #{requirementName}
+        where requirement_id = #{requirementId}
+    </update>
+
+    <delete id="deleteAnalysisRequirementRelationById" parameterType="Long">
+        delete from analysis_requirement_relation where id = #{id}
+    </delete>
+
+    <delete id="deleteAnalysisRequirementRelationByIds" parameterType="String">
+        delete from analysis_requirement_relation where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByAnalysisId" parameterType="Long">
+        delete from analysis_requirement_relation where analysis_id = #{analysisId}
+    </delete>
+
+    <delete id="deleteByRequirementId" parameterType="Long">
+        delete from analysis_requirement_relation where requirement_id = #{requirementId}
+    </delete>
+</mapper>

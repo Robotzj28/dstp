@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectGoalMapper">
+    
+    <resultMap type="ProjectGoal" id="ProjectGoalResult">
+        <result property="id"                  column="id"                  />
+        <result property="projectId"           column="project_id"          />
+        <result property="projectBackground"   column="project_background"  />
+        <result property="projectObjective"    column="project_objective"   />
+        <result property="adjustmentPlan"      column="adjustment_plan"     />
+        <result property="delFlag"             column="del_flag"            />
+        <result property="createBy"            column="create_by"           />
+        <result property="createTime"          column="create_time"         />
+        <result property="updateBy"            column="update_by"           />
+        <result property="updateTime"          column="update_time"         />
+    </resultMap>
+
+    <sql id="selectProjectGoalVo">
+        select id, project_id, project_background, project_objective, adjustment_plan, del_flag, 
+               create_by, create_time, update_by, update_time 
+        from project_goals
+    </sql>
+
+    <select id="selectProjectGoalList" parameterType="ProjectGoal" resultMap="ProjectGoalResult">
+        <include refid="selectProjectGoalVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="projectBackground != null and projectBackground != ''"> and project_background like concat('%', #{projectBackground}, '%')</if>
+            <if test="projectObjective != null and projectObjective != ''"> and project_objective like concat('%', #{projectObjective}, '%')</if>
+            <if test="adjustmentPlan != null and adjustmentPlan != ''"> and adjustment_plan like concat('%', #{adjustmentPlan}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectGoalListWithParams" resultMap="ProjectGoalResult">
+        <include refid="selectProjectGoalVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="projectGoal.projectId != null"> and project_id = #{projectGoal.projectId}</if>
+            <if test="projectGoal.projectBackground != null and projectGoal.projectBackground != ''"> and project_background like concat('%', #{projectGoal.projectBackground}, '%')</if>
+            <if test="projectGoal.projectObjective != null and projectGoal.projectObjective != ''"> and project_objective like concat('%', #{projectGoal.projectObjective}, '%')</if>
+            <if test="projectGoal.adjustmentPlan != null and projectGoal.adjustmentPlan != ''"> and adjustment_plan like concat('%', #{projectGoal.adjustmentPlan}, '%')</if>
+            <if test="params.keyword != null and params.keyword != ''">
+                and (project_background like concat('%', #{params.keyword}, '%') 
+                     or project_objective like concat('%', #{params.keyword}, '%')
+                     or adjustment_plan like concat('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectProjectGoalById" parameterType="Long" resultMap="ProjectGoalResult">
+        <include refid="selectProjectGoalVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectProjectGoalByProjectId" parameterType="Long" resultMap="ProjectGoalResult">
+        <include refid="selectProjectGoalVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="checkProjectGoalExists" resultType="int">
+        select count(1) from project_goals 
+        where project_id = #{projectId} and del_flag = '0'
+        <if test="excludeId != null">
+            and id != #{excludeId}
+        </if>
+    </select>
+        
+    <insert id="insertProjectGoal" parameterType="ProjectGoal" useGeneratedKeys="true" keyProperty="id">
+        insert into project_goals
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="projectBackground != null">project_background,</if>
+            <if test="projectObjective != null">project_objective,</if>
+            <if test="adjustmentPlan != null">adjustment_plan,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectBackground != null">#{projectBackground},</if>
+            <if test="projectObjective != null">#{projectObjective},</if>
+            <if test="adjustmentPlan != null">#{adjustmentPlan},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProjectGoal" parameterType="ProjectGoal">
+        update project_goals
+        <trim prefix="SET" suffixOverrides=",">
+            project_background = #{projectBackground},
+            project_objective = #{projectObjective},
+            adjustment_plan = #{adjustmentPlan},
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectGoalById" parameterType="Long">
+        update project_goals set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectGoalByIds" parameterType="String">
+        update project_goals set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserFollowsMapper">
+    
+    <resultMap type="UserFollows" id="UserFollowsResult">
+        <result property="id"           column="id"           />
+        <result property="followerId"   column="follower_id"   />
+        <result property="followingId"  column="following_id"  />
+        <result property="followTime"   column="follow_time"   />
+        <result property="createTime"   column="create_time"   />
+    </resultMap>
+
+    <sql id="selectUserFollowsVo">
+        select id, follower_id, following_id, follow_time, create_time from user_follows
+    </sql>
+
+    <select id="selectUserFollowsList" parameterType="UserFollows" resultMap="UserFollowsResult">
+        <include refid="selectUserFollowsVo"/>
+        <where>  
+            <if test="followerId != null "> and follower_id = #{followerId}</if>
+            <if test="followingId != null "> and following_id = #{followingId}</if>
+            <if test="followTime != null "> and follow_time = #{followTime}</if>
+        </where>
+        order by follow_time desc
+    </select>
+    
+    <select id="selectUserFollowsById" parameterType="Long" resultMap="UserFollowsResult">
+        <include refid="selectUserFollowsVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByFollowerAndFollowing" resultMap="UserFollowsResult">
+        <include refid="selectUserFollowsVo"/>
+        where follower_id = #{followerId} and following_id = #{followingId}
+    </select>
+        
+    <insert id="insertUserFollows" parameterType="UserFollows" useGeneratedKeys="true" keyProperty="id">
+        insert into user_follows
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="followerId != null">follower_id,</if>
+            <if test="followingId != null">following_id,</if>
+            <if test="followTime != null">follow_time,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="followerId != null">#{followerId},</if>
+            <if test="followingId != null">#{followingId},</if>
+            <if test="followTime != null">#{followTime},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateUserFollows" parameterType="UserFollows">
+        update user_follows
+        <trim prefix="SET" suffixOverrides=",">
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserFollowsById" parameterType="Long">
+        delete from user_follows where id = #{id}
+    </delete>
+
+    <delete id="deleteUserFollowsByIds" parameterType="String">
+        delete from user_follows where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByFollowerAndFollowing">
+        delete from user_follows where follower_id = #{followerId} and following_id = #{followingId}
+    </delete>
+
+    <select id="existsFollowRelation" resultType="boolean">
+        select count(1) > 0 from user_follows 
+        where follower_id = #{followerId} and following_id = #{followingId}
+    </select>
+    
+    <!-- 统计用户粉丝的总数 -->
+    <select id="countFollowersUsers" resultType="int">
+        select count(1) from user_follows uf
+        inner join sys_user u on uf.follower_id = u.user_id
+        left join user_profile_ext uext on u.user_id = uext.user_id
+        where uf.following_id = #{followingId} and u.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            and (u.nick_name like concat('%', #{keyword}, '%') or uext.bio like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="filterType == 'new'">
+            and uf.follow_time > date_sub(now(), interval 3 day)
+        </if>
+        <if test="filterType == 'mutual'">
+            and exists (select 1 from user_follows uf3 where uf3.follower_id = #{followingId} and uf3.following_id = u.user_id)
+        </if>
+        <if test="filterType == 'oneway'">
+            and not exists (select 1 from user_follows uf3 where uf3.follower_id = #{followingId} and uf3.following_id = u.user_id)
+        </if>
+        <if test="filterType == 'active'">
+            and u.login_date > date_sub(now(), interval 7 day)
+        </if>
+    </select>
+    
+    <!-- 统计互关好友数 -->
+    <select id="countMutualFollows" resultType="int">
+        select count(1) from user_follows uf1
+        inner join user_follows uf2 on uf1.following_id = uf2.follower_id and uf1.follower_id = uf2.following_id
+        where uf1.follower_id = #{userId}
+    </select>
+    
+    <!-- 统计新增粉丝数（最近7天） -->
+    <select id="countNewFollowers" resultType="int">
+        select count(1) from user_follows 
+        where following_id = #{followingId} and create_time > date_sub(now(), interval 7 day)
+    </select>
+    
+    <select id="countFollowingUsers" resultType="int">
+        select count(distinct u.user_id)
+        from user_follows uf
+        inner join sys_user u on uf.following_id = u.user_id
+        left join user_profile_ext uext on u.user_id = uext.user_id
+        where uf.follower_id = #{followerId} and u.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            and (u.nick_name like concat('%', #{keyword}, '%') or uext.bio like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="filterType == 'mutual'">
+            and exists (select 1 from user_follows uf3 where uf3.follower_id = u.user_id and uf3.following_id = #{followerId})
+        </if>
+        <if test="filterType == 'active'">
+            and u.login_date > date_sub(now(), interval 7 day)
+        </if>
+        <if test="filterType == 'inactive'">
+            and (u.login_date is null or u.login_date &lt;= date_sub(now(), interval 7 day))
+        </if>
+    </select>
+
+    <select id="selectFollowingUsersWithInfo" resultType="SysUser">
+        select u.user_id, u.user_name, u.nick_name, u.avatar, u.sex, u.email, u.phonenumber,
+               uext.bio, us.articles_count, us.followers_count, uf.follow_time,
+               (select count(1) from user_follows uf2 where uf2.follower_id = #{followerId} and uf2.following_id = u.user_id) as is_mutual
+        from user_follows uf
+        inner join sys_user u on uf.following_id = u.user_id
+        left join user_profile_ext uext on u.user_id = uext.user_id
+        left join user_statistics us on u.user_id = us.user_id
+        where uf.follower_id = #{followerId} and u.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            and (u.nick_name like concat('%', #{keyword}, '%') or uext.bio like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="filterType == 'mutual'">
+            and exists (select 1 from user_follows uf3 where uf3.follower_id = u.user_id and uf3.following_id = #{followerId})
+        </if>
+        <if test="filterType == 'active'">
+            and u.login_date > date_sub(now(), interval 7 day)
+        </if>
+        <if test="filterType == 'inactive'">
+            and (u.login_date is null or u.login_date &lt;= date_sub(now(), interval 7 day))
+        </if>
+        order by uf.follow_time desc
+    </select>
+
+    <select id="selectFollowersWithInfo" resultType="SysUser">
+        select u.user_id, u.user_name, u.nick_name, u.avatar, u.sex, u.email, u.phonenumber,
+               uext.bio, us.articles_count, us.followers_count, uf.follow_time,
+               (select count(1) from user_follows uf2 where uf2.follower_id = #{followingId} and uf2.following_id = u.user_id) as is_following_back,
+               case when uf.follow_time > date_sub(now(), interval 3 day) then 1 else 0 end as is_new
+        from user_follows uf
+        inner join sys_user u on uf.follower_id = u.user_id
+        left join user_profile_ext uext on u.user_id = uext.user_id
+        left join user_statistics us on u.user_id = us.user_id
+        where uf.following_id = #{followingId} and u.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            and (u.nick_name like concat('%', #{keyword}, '%') or uext.bio like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="filterType == 'new'">
+            and uf.follow_time > date_sub(now(), interval 3 day)
+        </if>
+        <if test="filterType == 'mutual'">
+            and exists (select 1 from user_follows uf3 where uf3.follower_id = #{followingId} and uf3.following_id = u.user_id)
+        </if>
+        <if test="filterType == 'oneway'">
+            and not exists (select 1 from user_follows uf3 where uf3.follower_id = #{followingId} and uf3.following_id = u.user_id)
+        </if>
+        <if test="filterType == 'active'">
+            and u.login_date > date_sub(now(), interval 7 day)
+        </if>
+        order by uf.follow_time desc
+    </select>
+
+    <!-- 粉丝性别统计 -->
+    <select id="selectFollowerGenderStats" resultType="map">
+        SELECT u.sex as name, COUNT(1) as value
+        FROM user_follows uf
+        INNER JOIN sys_user u ON uf.follower_id = u.user_id
+        WHERE uf.following_id = #{userId} AND u.del_flag = '0'
+        GROUP BY u.sex
+    </select>
+
+    <!-- 粉丝地域统计 -->
+    <select id="selectFollowerLocationStats" resultType="map">
+        SELECT COALESCE(NULLIF(uext.location_province, ''), '未知') as name, COUNT(1) as value
+        FROM user_follows uf
+        INNER JOIN sys_user u ON uf.follower_id = u.user_id
+        LEFT JOIN user_profile_ext uext ON u.user_id = uext.user_id
+        WHERE uf.following_id = #{userId} AND u.del_flag = '0'
+        GROUP BY COALESCE(NULLIF(uext.location_province, ''), '未知')
+    </select>
+
+    <!-- 粉丝增长趋势统计（最近30天） -->
+    <select id="selectFollowerGrowthStats" resultType="map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') as date, COUNT(1) as count
+        FROM user_follows
+        WHERE following_id = #{userId} 
+          AND create_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+        ORDER BY date
+    </select>
+</mapper>

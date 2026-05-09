@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TestPlanCaseMapper">
+    
+    <resultMap type="TestPlanCase" id="TestPlanCaseResult">
+        <result property="id"    column="id"    />
+        <result property="testPlanId"    column="test_plan_id"    />
+        <result property="testCaseId"    column="test_case_id"    />
+        <result property="executionStatus"    column="execution_status"    />
+        <result property="executionResult"    column="execution_result"    />
+        <result property="executeBy"    column="execute_by"    />
+        <result property="executeTime"    column="execute_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="TestPlanCase" id="TestPlanCaseWithTestCaseResult" extends="TestPlanCaseResult">
+        <association property="testCase" javaType="TestCase">
+            <result property="id"    column="tc_id"    />
+            <result property="functionListId"    column="tc_function_list_id"    />
+            <result property="functionPoints"    column="tc_function_points"    />
+            <result property="menuId"    column="tc_menu_id"    />
+            <result property="menuName"    column="tc_menu_name"    />
+            <result property="operateUserName"    column="tc_operate_user_name"    />
+            <result property="testType"    column="tc_test_type"    />
+            <result property="addType"    column="tc_add_type"    />
+            <result property="status"    column="tc_status"    />
+            <result property="remark"    column="tc_remark"    />
+        </association>
+    </resultMap>
+
+    <sql id="selectTestPlanCaseVo">
+        select id, test_plan_id, test_case_id, execution_status, execution_result, 
+               execute_by, execute_time, create_time, update_time
+        from test_plan_cases
+    </sql>
+
+    <select id="selectTestPlanCaseList" parameterType="TestPlanCase" resultMap="TestPlanCaseResult">
+        <include refid="selectTestPlanCaseVo"/>
+        <where>
+            <if test="testPlanId != null"> and test_plan_id = #{testPlanId}</if>
+            <if test="testCaseId != null"> and test_case_id = #{testCaseId}</if>
+            <if test="executionStatus != null and executionStatus != ''"> and execution_status = #{executionStatus}</if>
+            <if test="executeBy != null and executeBy != ''"> and execute_by like concat('%', #{executeBy}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectTestPlanCaseById" parameterType="Long" resultMap="TestPlanCaseResult">
+        <include refid="selectTestPlanCaseVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectTestPlanCasesByPlanId" parameterType="Long" resultMap="TestPlanCaseWithTestCaseResult">
+        select tpc.id, tpc.test_plan_id, tpc.test_case_id, tpc.execution_status, tpc.execution_result,
+               tpc.execute_by, tpc.execute_time, tpc.create_time, tpc.update_time,
+               tc.id as tc_id, tc.function_list_id as tc_function_list_id, tc.function_points as tc_function_points,
+               tc.menu_id as tc_menu_id, tc.menu_name as tc_menu_name, tc.operate_user_name as tc_operate_user_name,
+               tc.test_type as tc_test_type, tc.add_type as tc_add_type, tc.status as tc_status, tc.remark as tc_remark
+        from test_plan_cases tpc
+        left join test_cases tc on tpc.test_case_id = tc.id and tc.del_flag = '0'
+        where tpc.test_plan_id = #{testPlanId}
+        order by tpc.create_time asc
+    </select>
+
+    <select id="checkTestPlanCaseExists" resultType="int">
+        select count(*) from test_plan_cases
+        where test_plan_id = #{testPlanId} and test_case_id = #{testCaseId}
+    </select>
+        
+    <insert id="insertTestPlanCase" parameterType="TestPlanCase" useGeneratedKeys="true" keyProperty="id">
+        insert into test_plan_cases
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="testPlanId != null">test_plan_id,</if>
+            <if test="testCaseId != null">test_case_id,</if>
+            <if test="executionStatus != null">execution_status,</if>
+            <if test="executionResult != null">execution_result,</if>
+            <if test="executeBy != null">execute_by,</if>
+            <if test="executeTime != null">execute_time,</if>
+            create_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="testPlanId != null">#{testPlanId},</if>
+            <if test="testCaseId != null">#{testCaseId},</if>
+            <if test="executionStatus != null">#{executionStatus},</if>
+            <if test="executionResult != null">#{executionResult},</if>
+            <if test="executeBy != null">#{executeBy},</if>
+            <if test="executeTime != null">#{executeTime},</if>
+            sysdate(),
+        </trim>
+    </insert>
+
+    <insert id="insertTestPlanCaseBatch" parameterType="list">
+        insert into test_plan_cases (test_plan_id, test_case_id, execution_status, create_time) values
+        <foreach item="item" collection="testPlanCases" separator=",">
+            (#{item.testPlanId}, #{item.testCaseId}, COALESCE(#{item.executionStatus}, '0'), sysdate())
+        </foreach>
+    </insert>
+
+    <update id="updateTestPlanCase" parameterType="TestPlanCase">
+        update test_plan_cases
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="executionStatus != null">execution_status = #{executionStatus},</if>
+            <if test="executionResult != null">execution_result = #{executionResult},</if>
+            <if test="executeBy != null">execute_by = #{executeBy},</if>
+            <if test="executeTime != null">execute_time = #{executeTime},</if>
+            update_time = sysdate(),
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTestPlanCaseById" parameterType="Long">
+        delete from test_plan_cases where id = #{id}
+    </delete>
+
+    <delete id="deleteTestPlanCaseByIds" parameterType="String">
+        delete from test_plan_cases where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteTestPlanCaseByPlanId" parameterType="Long">
+        delete from test_plan_cases where test_plan_id = #{testPlanId}
+    </delete>
+
+    <delete id="deleteTestPlanCaseByPlanIdAndCaseIds">
+        delete from test_plan_cases 
+        where test_plan_id = #{testPlanId} 
+        and test_case_id in 
+        <foreach item="testCaseId" collection="testCaseIds" open="(" separator="," close=")">
+            #{testCaseId}
+        </foreach>
+    </delete>
+
+</mapper>

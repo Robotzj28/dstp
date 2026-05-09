@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RequirementAttachmentMapper">
+    
+    <resultMap id="RequirementAttachmentResult" type="RequirementAttachment">
+        <result property="id"                column="id" />
+        <result property="requirementId"     column="requirement_id" />
+        <result property="fileName"          column="file_name" />
+        <result property="fileUrl"           column="file_url" />
+        <result property="fileSize"          column="file_size" />
+        <result property="fileType"          column="file_type" />
+        <result property="uploadUserId"      column="upload_user_id" />
+        <result property="uploadTime"        column="upload_time" />
+        <result property="delFlag"           column="del_flag" />
+        <result property="createBy"          column="create_by" />
+        <result property="createTime"        column="create_time" />
+        <result property="updateBy"          column="update_by" />
+        <result property="updateTime"        column="update_time" />
+        <result property="remark"            column="remark" />
+    </resultMap>
+
+    <sql id="selectRequirementAttachmentVo">
+        select id, requirement_id, file_name, file_url, file_size, file_type, 
+               upload_user_id, upload_time, del_flag, create_by, create_time, 
+               update_by, update_time, remark
+        from requirement_attachments
+    </sql>
+
+    <select id="selectRequirementAttachmentById" parameterType="Long" resultMap="RequirementAttachmentResult">
+        <include refid="selectRequirementAttachmentVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectRequirementAttachmentList" parameterType="Long" resultMap="RequirementAttachmentResult">
+        <include refid="selectRequirementAttachmentVo"/>
+        where requirement_id = #{requirementId} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <insert id="insertRequirementAttachment" parameterType="RequirementAttachment" useGeneratedKeys="true" keyProperty="id">
+        insert into requirement_attachments
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="requirementId != null">requirement_id,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileType != null and fileType != ''">file_type,</if>
+            <if test="uploadUserId != null">upload_user_id,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="requirementId != null">#{requirementId},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileType != null and fileType != ''">#{fileType},</if>
+            <if test="uploadUserId != null">#{uploadUserId},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertRequirementAttachments" parameterType="java.util.List">
+        insert into requirement_attachments (requirement_id, file_name, file_url, file_size, file_type, 
+                                           upload_user_id, upload_time, del_flag, create_by, create_time)
+        values
+        <foreach collection="attachments" item="item" separator=",">
+            (#{item.requirementId}, #{item.fileName}, #{item.fileUrl}, #{item.fileSize}, #{item.fileType},
+             #{item.uploadUserId}, #{item.uploadTime}, '0', #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateRequirementAttachment" parameterType="RequirementAttachment">
+        update requirement_attachments
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileType != null and fileType != ''">file_type = #{fileType},</if>
+            <if test="uploadUserId != null">upload_user_id = #{uploadUserId},</if>
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRequirementAttachmentById" parameterType="Long">
+        update requirement_attachments set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteRequirementAttachmentByIds" parameterType="String">
+        update requirement_attachments set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteAttachmentsByRequirementId" parameterType="Long">
+        update requirement_attachments set del_flag = '2' where requirement_id = #{requirementId}
+    </delete>
+
+    <select id="countAttachmentsByRequirementId" parameterType="Long" resultType="int">
+        select count(*) from requirement_attachments 
+        where requirement_id = #{requirementId} and del_flag = '0'
+    </select>
+
+</mapper> 

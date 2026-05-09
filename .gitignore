@@ -1,0 +1,10 @@
+﻿node_modules/
+dist/
+target/
+.idea/
+.vscode/
+*.log
+.env
+.DS_Store
+*.zip
+.oss_migration/

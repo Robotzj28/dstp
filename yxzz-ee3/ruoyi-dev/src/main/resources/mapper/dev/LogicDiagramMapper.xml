@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.LogicDiagramMapper">
+    
+    <resultMap type="LogicDiagram" id="LogicDiagramResult">
+        <result property="id"              column="id"              />
+        <result property="scenarioId"      column="scenario_id"     />
+        <result property="projectId"       column="project_id"      />
+        <result property="name"            column="name"            />
+        <result property="url"             column="url"             />
+        <result property="size"            column="size"            />
+        <result property="description"     column="description"     />
+        <result property="jsonText"        column="json_text"       />
+        <result property="uploadTime"      column="upload_time"     />
+        <result property="uploaderId"      column="uploader_id"     />
+        <result property="uploaderName"    column="uploader_name"   />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+    </resultMap>
+
+    <sql id="selectLogicDiagramVo">
+        select id, scenario_id, project_id, name, url, size, description, json_text, upload_time, uploader_id, uploader_name, create_by, create_time, update_by, update_time from logic_diagrams
+    </sql>
+
+    <select id="selectLogicDiagramList" parameterType="LogicDiagram" resultMap="LogicDiagramResult">
+        <include refid="selectLogicDiagramVo"/>
+        <where>  
+            <if test="scenarioId != null "> and scenario_id = #{scenarioId}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="url != null  and url != ''"> and url = #{url}</if>
+            <if test="size != null "> and size = #{size}</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="uploadTime != null "> and upload_time = #{uploadTime}</if>
+            <if test="uploaderId != null  and uploaderId != ''"> and uploader_id = #{uploaderId}</if>
+            <if test="uploaderName != null  and uploaderName != ''"> and uploader_name like concat('%', #{uploaderName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectLogicDiagramById" parameterType="String" resultMap="LogicDiagramResult">
+        <include refid="selectLogicDiagramVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectByScenarioAndProject" resultMap="LogicDiagramResult">
+        <include refid="selectLogicDiagramVo"/>
+        where scenario_id = #{scenarioId} and project_id = #{projectId}
+        limit 1
+    </select>
+        
+    <insert id="insertLogicDiagram" parameterType="LogicDiagram">
+        insert into logic_diagrams
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="scenarioId != null">scenario_id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="url != null and url != ''">url,</if>
+            <if test="size != null">size,</if>
+            <if test="description != null">description,</if>
+            <if test="jsonText != null">json_text,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="uploaderId != null">uploader_id,</if>
+            <if test="uploaderName != null">uploader_name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="scenarioId != null">#{scenarioId},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="url != null and url != ''">#{url},</if>
+            <if test="size != null">#{size},</if>
+            <if test="description != null">#{description},</if>
+            <if test="jsonText != null">#{jsonText},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="uploaderId != null">#{uploaderId},</if>
+            <if test="uploaderName != null">#{uploaderName},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLogicDiagram" parameterType="LogicDiagram">
+        update logic_diagrams
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="url != null and url != ''">url = #{url},</if>
+            <if test="size != null">size = #{size},</if>
+            description = #{description},
+            json_text = #{jsonText},
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="uploaderId != null">uploader_id = #{uploaderId},</if>
+            <if test="uploaderName != null">uploader_name = #{uploaderName},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLogicDiagramById" parameterType="String">
+        delete from logic_diagrams where id = #{id}
+    </delete>
+
+    <delete id="deleteLogicDiagramByIds" parameterType="String">
+        delete from logic_diagrams where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

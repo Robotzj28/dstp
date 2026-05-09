@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectTagMapper">
+    
+    <resultMap type="ProjectTag" id="ProjectTagResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="tagName"    column="tag_name"    />
+        <result property="tagColor"    column="tag_color"    />
+        <result property="tagType"    column="tag_type"    />
+        <result property="description"    column="description"    />
+        <result property="category"    column="category"    />
+        <result property="isSystem"    column="is_system"    />
+
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectProjectTagVo">
+        select id, project_id, tag_name, tag_color, tag_type, description, category, is_system, sort_order, status, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark from project_tags
+    </sql>
+
+    <select id="selectProjectTagList" parameterType="ProjectTag" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        <where>  
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="tagName != null  and tagName != ''"> and tag_name like concat('%', #{tagName}, '%')</if>
+            <if test="tagColor != null  and tagColor != ''"> and tag_color = #{tagColor}</if>
+            <if test="tagType != null  and tagType != ''"> and tag_type = #{tagType}</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+            <if test="isSystem != null "> and is_system = #{isSystem}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by sort_order asc, create_time desc
+    </select>
+    
+    <select id="selectProjectTagById" parameterType="Long" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectSystemTags" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where is_system = 1 and status = 'active' and del_flag = '0'
+        order by sort_order asc, create_time desc
+    </select>
+
+    <select id="selectTagsByProjectId" parameterType="Long" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by sort_order asc, create_time desc
+    </select>
+
+    <select id="selectTagsByType" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where tag_type = #{tagType} and status = 'active' and del_flag = '0'
+        <if test="projectId != null">
+            and (project_id = #{projectId} or is_system = 1)
+        </if>
+        order by sort_order asc, create_time desc
+    </select>
+
+    <select id="selectTagsByCategory" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where category = #{category} and status = 'active' and del_flag = '0'
+        <if test="projectId != null">
+            and (project_id = #{projectId} or is_system = 1)
+        </if>
+        order by sort_order asc, create_time desc
+    </select>
+
+
+
+    <select id="searchTagsByName" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where tag_name like concat('%', #{tagName}, '%') 
+        and status = 'active' and del_flag = '0'
+        <if test="projectId != null">
+            and (project_id = #{projectId} or is_system = 1)
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectTagByName" resultMap="ProjectTagResult">
+        <include refid="selectProjectTagVo"/>
+        where tag_name = #{tagName} and del_flag = '0'
+        <if test="projectId != null">
+            and project_id = #{projectId}
+        </if>
+        <if test="isSystem != null">
+            and is_system = #{isSystem}
+        </if>
+        limit 1
+    </select>
+
+    <select id="countTagsByType" resultType="int">
+        select count(*) from project_tags 
+        where tag_type = #{tagType} and status = 'active' and del_flag = '0'
+        <if test="projectId != null">
+            and (project_id = #{projectId} or is_system = 1)
+        </if>
+    </select>
+
+    <insert id="insertProjectTag" parameterType="ProjectTag" useGeneratedKeys="true" keyProperty="id">
+        insert into project_tags
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="tagName != null and tagName != ''">tag_name,</if>
+            <if test="tagColor != null">tag_color,</if>
+            <if test="tagType != null and tagType != ''">tag_type,</if>
+            <if test="description != null">description,</if>
+            <if test="category != null">category,</if>
+            <if test="isSystem != null">is_system,</if>
+
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="tagName != null and tagName != ''">#{tagName},</if>
+            <if test="tagColor != null">#{tagColor},</if>
+            <if test="tagType != null and tagType != ''">#{tagType},</if>
+            <if test="description != null">#{description},</if>
+            <if test="category != null">#{category},</if>
+            <if test="isSystem != null">#{isSystem},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectTag" parameterType="ProjectTag">
+        update project_tags
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="tagName != null and tagName != ''">tag_name = #{tagName},</if>
+            <if test="tagColor != null">tag_color = #{tagColor},</if>
+            <if test="tagType != null and tagType != ''">tag_type = #{tagType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="isSystem != null">is_system = #{isSystem},</if>
+
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteProjectTagById" parameterType="Long">
+        update project_tags set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectTagByIds" parameterType="String">
+        update project_tags set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteTagsByProjectId" parameterType="Long">
+        update project_tags set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+</mapper> 

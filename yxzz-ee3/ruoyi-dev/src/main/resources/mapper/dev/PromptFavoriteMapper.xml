@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.PromptFavoriteMapper">
+
+    <resultMap type="PromptFavorite" id="PromptFavoriteResult">
+        <result property="id" column="id" />
+        <result property="promptId" column="prompt_id" />
+        <result property="userId" column="user_id" />
+        <result property="favoriteTime" column="favorite_time" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="selectPromptFavoriteVo">
+        select id, prompt_id, user_id, favorite_time, del_flag
+        from prompt_favorites
+    </sql>
+
+    <insert id="insertFavorite" parameterType="PromptFavorite">
+        insert into prompt_favorites (prompt_id, user_id, favorite_time, del_flag)
+        values (#{promptId}, #{userId}, #{favoriteTime}, #{delFlag})
+    </insert>
+
+    <update id="deleteFavorite">
+        delete from prompt_favorites
+        where prompt_id = #{promptId} and user_id = #{userId}
+    </update>
+
+    <select id="existsFavorite" resultType="int">
+        select count(*) from prompt_favorites
+        where prompt_id = #{promptId} and user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <select id="selectFavoritesByUserId" parameterType="Long" resultMap="PromptFavoriteResult">
+        <include refid="selectPromptFavoriteVo"/>
+        where user_id = #{userId} and del_flag = '0'
+        order by favorite_time desc
+    </select>
+
+</mapper>

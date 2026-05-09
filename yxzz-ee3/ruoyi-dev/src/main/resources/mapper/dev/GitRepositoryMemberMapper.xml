@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.GitRepositoryMemberMapper">
+    
+    <resultMap type="GitRepositoryMember" id="GitRepositoryMemberResult">
+        <result property="id"    column="id"    />
+        <result property="repositoryId"    column="repository_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="gitUserId"    column="git_user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="phonenumber"    column="phonenumber"    />
+        <result property="email"    column="email"    />
+        <result property="accessLevel"    column="access_level"    />
+        <result property="status"    column="status"    />
+        <result property="expiresAt"    column="expires_at"    />
+        <result property="invitedBy"    column="invited_by"    />
+        <result property="joinedAt"    column="joined_at"    />
+        <result property="lastActivityAt"    column="last_activity_at"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectGitRepositoryMemberVo">
+        select m.id, m.repository_id, m.user_id, m.git_user_id, u.user_name, u.email, u.phonenumber,
+               m.access_level, m.status, m.expires_at, m.invited_by, m.joined_at, 
+               m.last_activity_at, m.create_by, m.create_time, m.update_by, m.update_time, 
+               m.remark, m.del_flag
+        from git_repository_members m
+        left join sys_user u on m.user_id = u.user_id
+    </sql>
+
+    <select id="selectGitRepositoryMemberList" parameterType="GitRepositoryMember" resultMap="GitRepositoryMemberResult">
+        <include refid="selectGitRepositoryMemberVo"/>
+        <where>
+            m.del_flag = '0'
+            <if test="repositoryId != null and repositoryId != ''"> and m.repository_id = #{repositoryId}</if>
+            <if test="userId != null"> and m.user_id = #{userId}</if>
+            <if test="userName != null and userName != ''"> and u.user_name like concat('%', #{userName}, '%')</if>
+            <if test="email != null and email != ''"> and u.email like concat('%', #{email}, '%')</if>
+            <if test="accessLevel != null"> and m.access_level = #{accessLevel}</if>
+            <if test="status != null and status != ''"> and m.status = #{status}</if>
+            <if test="joinedAt != null"> and date_format(m.joined_at,'%y%m%d') = date_format(#{joinedAt},'%y%m%d')</if>
+        </where>
+        order by m.joined_at desc
+    </select>
+    
+    <select id="selectGitRepositoryMemberById" parameterType="Long" resultMap="GitRepositoryMemberResult">
+        <include refid="selectGitRepositoryMemberVo"/>
+        where m.id = #{id} and m.del_flag = '0'
+    </select>
+
+    <select id="selectGitRepositoryMemberByRepoAndUser" resultMap="GitRepositoryMemberResult">
+        <include refid="selectGitRepositoryMemberVo"/>
+        where m.repository_id = #{repositoryId} and m.user_id = #{userId} and m.del_flag = '0'
+    </select>
+
+    <select id="selectGitRepositoryMembersByRepoId" parameterType="String" resultMap="GitRepositoryMemberResult">
+        <include refid="selectGitRepositoryMemberVo"/>
+        where m.repository_id = #{repositoryId} and m.del_flag = '0'
+        order by m.joined_at desc
+    </select>
+
+    <select id="selectGitRepositoryMembersByUserId" parameterType="Long" resultMap="GitRepositoryMemberResult">
+        <include refid="selectGitRepositoryMemberVo"/>
+        where m.user_id = #{userId} and m.del_flag = '0'
+        order by m.joined_at desc
+    </select>
+
+    <select id="countMembersByRepoAndLevel" resultType="int">
+        select count(*) from git_repository_members 
+        where repository_id = #{repositoryId} and del_flag = '0'
+        <if test="accessLevel != null"> and access_level = #{accessLevel}</if>
+    </select>
+
+    <insert id="insertGitRepositoryMember" parameterType="GitRepositoryMember" useGeneratedKeys="true" keyProperty="id">
+        insert into git_repository_members
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="repositoryId != null and repositoryId != ''">repository_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="gitUserId != null">git_user_id,</if>
+            <if test="accessLevel != null">access_level,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="expiresAt != null">expires_at,</if>
+            <if test="invitedBy != null">invited_by,</if>
+            <if test="joinedAt != null">joined_at,</if>
+            <if test="lastActivityAt != null">last_activity_at,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="repositoryId != null and repositoryId != ''">#{repositoryId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="gitUserId != null">#{gitUserId},</if>
+            <if test="accessLevel != null">#{accessLevel},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="expiresAt != null">#{expiresAt},</if>
+            <if test="invitedBy != null">#{invitedBy},</if>
+            <if test="joinedAt != null">#{joinedAt},</if>
+            <if test="lastActivityAt != null">#{lastActivityAt},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGitRepositoryMember" parameterType="GitRepositoryMember">
+        update git_repository_members
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="repositoryId != null and repositoryId != ''">repository_id = #{repositoryId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="gitUserId != null">git_user_id = #{gitUserId},</if>
+            <if test="accessLevel != null">access_level = #{accessLevel},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="expiresAt != null">expires_at = #{expiresAt},</if>
+            <if test="invitedBy != null">invited_by = #{invitedBy},</if>
+            <if test="joinedAt != null">joined_at = #{joinedAt},</if>
+            <if test="lastActivityAt != null">last_activity_at = #{lastActivityAt},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGitRepositoryMemberById" parameterType="Long">
+        update git_repository_members set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteGitRepositoryMemberByIds" parameterType="String">
+        update git_repository_members set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsertGitRepositoryMembers" parameterType="java.util.List">
+        insert into git_repository_members (repository_id, user_id, access_level, status, expires_at, invited_by, joined_at, create_by, create_time, del_flag)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.repositoryId}, #{item.userId}, #{item.accessLevel}, #{item.status}, #{item.expiresAt}, #{item.invitedBy}, #{item.joinedAt}, #{item.createBy}, #{item.createTime}, '0')
+        </foreach>
+    </insert>
+
+    <update id="batchUpdateGitRepositoryMembers" parameterType="java.util.List">
+        <foreach collection="list" item="item" separator=";">
+            update git_repository_members
+            <set>
+                <if test="item.accessLevel != null">access_level = #{item.accessLevel},</if>
+                <if test="item.status != null and item.status != ''">status = #{item.status},</if>
+                <if test="item.expiresAt != null">expires_at = #{item.expiresAt},</if>
+                <if test="item.updateBy != null">update_by = #{item.updateBy},</if>
+                update_time = now()
+            </set>
+            where id = #{item.id}
+        </foreach>
+    </update>
+
+    <update id="updateLastActivityTime" parameterType="Long">
+        update git_repository_members set last_activity_at = now() where id = #{id}
+    </update>
+
+</mapper>

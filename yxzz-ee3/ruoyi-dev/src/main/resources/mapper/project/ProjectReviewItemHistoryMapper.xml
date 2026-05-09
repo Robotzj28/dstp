@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectReviewItemHistoryMapper">
+
+    <resultMap id="ProjectReviewItemHistoryResult" type="com.ruoyi.dev.domain.ProjectReviewItemHistory">
+        <id property="id" column="id" />
+        <result property="reviewItemId" column="review_item_id" />
+        <result property="applicationId" column="application_id" />
+        <result property="reviewTypeId" column="review_type_id" />
+        <result property="reviewTypeName" column="review_type_name" />
+        <result property="status" column="status" />
+        <result property="reviewMethod" column="review_method" />
+        <result property="reviewRound" column="review_round" />
+        <result property="reviewTime" column="review_time" />
+        <result property="reviewComments" column="review_comments" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <sql id="selectProjectReviewItemHistoryVo">
+        select id, review_item_id, application_id, review_type_id, review_type_name, status, review_method, 
+               review_round, review_time, review_comments, create_by, create_user_id, create_time
+        from project_review_item_history
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectReviewItemHistoryResult">
+        <include refid="selectProjectReviewItemHistoryVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="ProjectReviewItemHistoryResult">
+        <include refid="selectProjectReviewItemHistoryVo" />
+        order by create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectReviewItemHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into project_review_item_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <!-- review_item_id字段在数据库中为NOT NULL，必须包含在SQL中 -->
+            review_item_id,
+            <if test="applicationId != null">application_id,</if>
+            <if test="reviewTypeId != null">review_type_id,</if>
+            <if test="reviewTypeName != null and reviewTypeName != ''">review_type_name,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="reviewMethod != null and reviewMethod != ''">review_method,</if>
+            <if test="reviewRound != null">review_round,</if>
+            <if test="reviewTime != null">review_time,</if>
+            <if test="reviewComments != null and reviewComments != ''">review_comments,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <!-- review_item_id字段在数据库中为NOT NULL，必须提供值 -->
+            #{reviewItemId},
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="reviewTypeId != null">#{reviewTypeId},</if>
+            <if test="reviewTypeName != null and reviewTypeName != ''">#{reviewTypeName},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="reviewMethod != null and reviewMethod != ''">#{reviewMethod},</if>
+            <if test="reviewRound != null">#{reviewRound},</if>
+            <if test="reviewTime != null">#{reviewTime},</if>
+            <if test="reviewComments != null and reviewComments != ''">#{reviewComments},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectReviewItemHistory">
+        update project_review_item_history
+        <set>
+            <if test="reviewItemId != null">review_item_id = #{reviewItemId},</if>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="reviewTypeId != null">review_type_id = #{reviewTypeId},</if>
+            <if test="reviewTypeName != null and reviewTypeName != ''">review_type_name = #{reviewTypeName},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="reviewMethod != null and reviewMethod != ''">review_method = #{reviewMethod},</if>
+            <if test="reviewRound != null">review_round = #{reviewRound},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="reviewComments != null and reviewComments != ''">review_comments = #{reviewComments},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_review_item_history where id = #{id}
+    </delete>
+
+    <select id="selectHistoryByReviewItemId" parameterType="Long" resultMap="ProjectReviewItemHistoryResult">
+        <include refid="selectProjectReviewItemHistoryVo" />
+        where review_item_id = #{reviewItemId}
+        order by create_time desc
+    </select>
+
+    <select id="selectHistoryByTypeAndApp" resultMap="ProjectReviewItemHistoryResult">
+        <include refid="selectProjectReviewItemHistoryVo" />
+        where application_id = #{applicationId} and review_type_id = #{reviewTypeId}
+        order by create_time desc
+    </select>
+
+</mapper>

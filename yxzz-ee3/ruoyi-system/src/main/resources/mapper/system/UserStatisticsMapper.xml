@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserStatisticsMapper">
+    
+    <resultMap type="UserStatistics" id="UserStatisticsResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="followersCount"    column="followers_count"    />
+        <result property="followingCount"    column="following_count"    />
+        <result property="articlesCount"    column="articles_count"    />
+        <result property="likesCount"    column="likes_count"    />
+        <result property="viewsCount"    column="views_count"    />
+        <result property="collectionsCount"    column="collections_count"    />
+        <result property="commentsCount"    column="comments_count"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUserStatisticsVo">
+        select id, user_id, followers_count, following_count, articles_count, likes_count, views_count, collections_count, comments_count, update_time from user_statistics
+    </sql>
+
+    <select id="selectUserStatisticsList" parameterType="UserStatistics" resultMap="UserStatisticsResult">
+        <include refid="selectUserStatisticsVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="followersCount != null "> and followers_count = #{followersCount}</if>
+            <if test="followingCount != null "> and following_count = #{followingCount}</if>
+            <if test="articlesCount != null "> and articles_count = #{articlesCount}</if>
+            <if test="likesCount != null "> and likes_count = #{likesCount}</if>
+            <if test="viewsCount != null "> and views_count = #{viewsCount}</if>
+            <if test="collectionsCount != null "> and collections_count = #{collectionsCount}</if>
+            <if test="commentsCount != null "> and comments_count = #{commentsCount}</if>
+        </where>
+    </select>
+    
+    <select id="selectUserStatisticsById" parameterType="Long" resultMap="UserStatisticsResult">
+        <include refid="selectUserStatisticsVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectUserStatisticsByUserId" parameterType="Long" resultMap="UserStatisticsResult">
+        <include refid="selectUserStatisticsVo"/>
+        where user_id = #{userId}
+    </select>
+        
+    <insert id="insertUserStatistics" parameterType="UserStatistics" useGeneratedKeys="true" keyProperty="id">
+        insert into user_statistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="followersCount != null">followers_count,</if>
+            <if test="followingCount != null">following_count,</if>
+            <if test="articlesCount != null">articles_count,</if>
+            <if test="likesCount != null">likes_count,</if>
+            <if test="viewsCount != null">views_count,</if>
+            <if test="collectionsCount != null">collections_count,</if>
+            <if test="commentsCount != null">comments_count,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="followersCount != null">#{followersCount},</if>
+            <if test="followingCount != null">#{followingCount},</if>
+            <if test="articlesCount != null">#{articlesCount},</if>
+            <if test="likesCount != null">#{likesCount},</if>
+            <if test="viewsCount != null">#{viewsCount},</if>
+            <if test="collectionsCount != null">#{collectionsCount},</if>
+            <if test="commentsCount != null">#{commentsCount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserStatistics" parameterType="UserStatistics">
+        update user_statistics
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="followersCount != null">followers_count = #{followersCount},</if>
+            <if test="followingCount != null">following_count = #{followingCount},</if>
+            <if test="articlesCount != null">articles_count = #{articlesCount},</if>
+            <if test="likesCount != null">likes_count = #{likesCount},</if>
+            <if test="viewsCount != null">views_count = #{viewsCount},</if>
+            <if test="collectionsCount != null">collections_count = #{collectionsCount},</if>
+            <if test="commentsCount != null">comments_count = #{commentsCount},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserStatisticsById" parameterType="Long">
+        delete from user_statistics where id = #{id}
+    </delete>
+
+    <delete id="deleteUserStatisticsByIds" parameterType="String">
+        delete from user_statistics where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteUserStatisticsByUserId" parameterType="Long">
+        delete from user_statistics where user_id = #{userId}
+    </delete>
+
+    <update id="updateFollowingCount">
+        update user_statistics set following_count = following_count + #{increment}, update_time = now() 
+        where user_id = #{userId}
+    </update>
+
+    <update id="updateFollowersCount">
+        update user_statistics set followers_count = followers_count + #{increment}, update_time = now() 
+        where user_id = #{userId}
+    </update>
+
+</mapper>

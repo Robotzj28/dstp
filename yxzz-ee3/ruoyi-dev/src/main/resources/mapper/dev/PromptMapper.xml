@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.PromptMapper">
+
+    <resultMap type="Prompt" id="PromptResult">
+        <result property="id" column="id" />
+        <result property="title" column="title" />
+        <result property="content" column="content" />
+        <result property="typeId" column="type_id" />
+        <result property="description" column="description" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUserId" column="update_user_id" />
+        <result property="updateTime" column="update_time" />
+        <result property="tagsStr" column="tags_str" />
+        <result property="remark" column="remark" />
+        <!-- 新增：当前用户是否已收藏 -->
+        <result property="isFavorite" column="is_favorite" />
+    </resultMap>
+
+    <sql id="selectPromptVo">
+        select id, title, content, type_id, description, del_flag,
+               create_by, create_user_id, create_time,
+               update_by, update_user_id, update_time, tags_str, remark
+        from prompts
+    </sql>
+
+    <select id="selectPromptById" parameterType="String" resultMap="PromptResult">
+        <include refid="selectPromptVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 重写列表查询：增加 is_favorite 字段 -->
+    <select id="selectPromptList" parameterType="map" resultMap="PromptResult">
+        select p.id, p.title, p.content, p.type_id, p.description, p.del_flag,
+               p.create_by, p.create_user_id, p.create_time,
+               p.update_by, p.update_user_id, p.update_time, p.tags_str, p.remark,
+               EXISTS (
+                   select 1 from prompt_favorites pf
+                   where pf.prompt_id = p.id
+                     and pf.user_id = #{userId}
+                     and pf.del_flag = '0'
+               ) as is_favorite
+        from prompts p
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (p.title like concat('%', #{keyword}, '%')
+                 or p.tags_str like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="typeId != null">
+                and p.type_id = #{typeId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and p.create_user_id = #{userId}
+            </if>
+            and p.del_flag = '0'
+        </where>
+        order by p.create_time desc
+    </select>
+
+    <select id="selectFavoritePromptList" parameterType="map" resultMap="PromptResult">
+        select p.id, p.title, p.content, p.type_id, p.description, p.del_flag,
+               p.create_by, p.create_user_id, p.create_time,
+               p.update_by, p.update_user_id, p.update_time, p.tags_str, p.remark
+        from prompts p
+        inner join prompt_favorites pf on pf.prompt_id = p.id
+        <where>
+            pf.user_id = #{userId}
+            and pf.del_flag = '0'
+            and p.del_flag = '0'
+            <if test="keyword != null and keyword != ''">
+                and (p.title like concat('%', #{keyword}, '%')
+                 or p.tags_str like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="typeId != null">
+                and p.type_id = #{typeId}
+            </if>
+        </where>
+        order by pf.favorite_time desc
+    </select>
+
+    <insert id="insertPrompt" parameterType="Prompt">
+        insert into prompts
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="description != null and description != ''">description,</if>
+            del_flag,
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="tagsStr != null and tagsStr != ''">tags_str,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{id},
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <choose>
+                <when test="delFlag != null">#{delFlag},</when>
+                <otherwise>'0',</otherwise>
+            </choose>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="tagsStr != null and tagsStr != ''">#{tagsStr},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePrompt" parameterType="Prompt">
+        update prompts
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="tagsStr != null and tagsStr != ''">tags_str = #{tagsStr},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </set>
+        where id = #{id} and del_flag = '0'
+    </update>
+
+    <delete id="deletePromptById" parameterType="String">
+        delete from prompts where id = #{id}
+    </delete>
+
+    <delete id="deletePromptByIds">
+        update prompts set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

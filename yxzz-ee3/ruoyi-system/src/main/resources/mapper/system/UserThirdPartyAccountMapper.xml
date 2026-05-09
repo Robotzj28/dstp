@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserThirdPartyAccountMapper">
+    
+    <resultMap type="UserThirdPartyAccount" id="UserThirdPartyAccountResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="accountType"    column="account_type"    />
+        <result property="thirdPartyId"    column="third_party_id"    />
+        <result property="username"    column="username"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="bindTime"    column="bind_time"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUserThirdPartyAccountVo">
+        select id, user_id, account_type, third_party_id, username, avatar, bind_time, status, create_time, update_time from user_third_party_accounts
+    </sql>
+
+    <select id="selectUserThirdPartyAccountById" parameterType="Long" resultMap="UserThirdPartyAccountResult">
+        <include refid="selectUserThirdPartyAccountVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="UserThirdPartyAccountResult">
+        <include refid="selectUserThirdPartyAccountVo"/>
+        where user_id = #{userId}
+        order by account_type
+    </select>
+
+    <select id="selectByUserIdAndType" resultMap="UserThirdPartyAccountResult">
+        <include refid="selectUserThirdPartyAccountVo"/>
+        where user_id = #{userId} and account_type = #{accountType}
+    </select>
+
+    <select id="selectByThirdPartyId" resultMap="UserThirdPartyAccountResult">
+        <include refid="selectUserThirdPartyAccountVo"/>
+        where account_type = #{accountType} and third_party_id = #{thirdPartyId} and status = 1
+    </select>
+
+    <insert id="insertUserThirdPartyAccount" parameterType="UserThirdPartyAccount" useGeneratedKeys="true" keyProperty="id">
+        insert into user_third_party_accounts
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="accountType != null">account_type,</if>
+            <if test="thirdPartyId != null">third_party_id,</if>
+            <if test="username != null">username,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="bindTime != null">bind_time,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="accountType != null">#{accountType},</if>
+            <if test="thirdPartyId != null">#{thirdPartyId},</if>
+            <if test="username != null">#{username},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="bindTime != null">#{bindTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserThirdPartyAccount" parameterType="UserThirdPartyAccount">
+        update user_third_party_accounts
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="accountType != null">account_type = #{accountType},</if>
+            <if test="thirdPartyId != null">third_party_id = #{thirdPartyId},</if>
+            <if test="username != null">username = #{username},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="bindTime != null">bind_time = #{bindTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserThirdPartyAccountById" parameterType="Long">
+        delete from user_third_party_accounts where id = #{id}
+    </delete>
+
+    <delete id="deleteUserThirdPartyAccountByIds" parameterType="String">
+        delete from user_third_party_accounts where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

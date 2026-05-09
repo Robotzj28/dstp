@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserProfileExtMapper">
+    
+    <resultMap type="UserProfileExt" id="UserProfileExtResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="profession"    column="profession"    />
+        <result property="bio"    column="bio"    />
+        <result property="website"    column="website"    />
+        <result property="birthday"    column="birthday"    />
+        <result property="locationProvince"    column="location_province"    />
+        <result property="locationCity"    column="location_city"    />
+        <result property="locationDistrict"    column="location_district"    />
+        <result property="socialWeibo"    column="social_weibo"    />
+        <result property="socialGithub"    column="social_github"    />
+        <result property="socialZhihu"    column="social_zhihu"    />
+        <result property="isVerified"    column="is_verified"    />
+        <result property="openId"    column="open_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUserProfileExtVo">
+        select id, user_id, profession, bio, website, birthday, location_province, location_city, location_district, social_weibo, social_github, social_zhihu, is_verified, open_id, create_time, update_time from user_profile_ext
+    </sql>
+
+    <select id="selectUserProfileExtList" parameterType="UserProfileExt" resultMap="UserProfileExtResult">
+        <include refid="selectUserProfileExtVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="profession != null  and profession != ''"> and profession = #{profession}</if>
+            <if test="bio != null  and bio != ''"> and bio = #{bio}</if>
+            <if test="website != null  and website != ''"> and website = #{website}</if>
+            <if test="birthday != null "> and birthday = #{birthday}</if>
+            <if test="locationProvince != null  and locationProvince != ''"> and location_province = #{locationProvince}</if>
+            <if test="locationCity != null  and locationCity != ''"> and location_city = #{locationCity}</if>
+            <if test="locationDistrict != null  and locationDistrict != ''"> and location_district = #{locationDistrict}</if>
+            <if test="socialWeibo != null  and socialWeibo != ''"> and social_weibo = #{socialWeibo}</if>
+            <if test="socialGithub != null  and socialGithub != ''"> and social_github = #{socialGithub}</if>
+            <if test="socialZhihu != null  and socialZhihu != ''"> and social_zhihu = #{socialZhihu}</if>
+            <if test="isVerified != null "> and is_verified = #{isVerified}</if>
+            <if test="openId != null  and openId != ''"> and open_id = #{openId}</if>
+        </where>
+    </select>
+    
+    <select id="selectUserProfileExtById" parameterType="Long" resultMap="UserProfileExtResult">
+        <include refid="selectUserProfileExtVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectUserProfileExtByUserId" parameterType="Long" resultMap="UserProfileExtResult">
+        <include refid="selectUserProfileExtVo"/>
+        where user_id = #{userId}
+    </select>
+    
+    <select id="selectUserProfileExtByOpenId" parameterType="String" resultMap="UserProfileExtResult">
+        <include refid="selectUserProfileExtVo"/>
+        where open_id = #{openId}
+    </select>
+        
+    <insert id="insertUserProfileExt" parameterType="UserProfileExt" useGeneratedKeys="true" keyProperty="id">
+        insert into user_profile_ext
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="profession != null and profession != ''">profession,</if>
+            <if test="bio != null">bio,</if>
+            <if test="website != null and website != ''">website,</if>
+            <if test="birthday != null">birthday,</if>
+            <if test="locationProvince != null and locationProvince != ''">location_province,</if>
+            <if test="locationCity != null and locationCity != ''">location_city,</if>
+            <if test="locationDistrict != null and locationDistrict != ''">location_district,</if>
+            <if test="socialWeibo != null and socialWeibo != ''">social_weibo,</if>
+            <if test="socialGithub != null and socialGithub != ''">social_github,</if>
+            <if test="socialZhihu != null and socialZhihu != ''">social_zhihu,</if>
+            <if test="isVerified != null">is_verified,</if>
+            <if test="openId != null and openId != ''">open_id,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="profession != null and profession != ''">#{profession},</if>
+            <if test="bio != null">#{bio},</if>
+            <if test="website != null and website != ''">#{website},</if>
+            <if test="birthday != null">#{birthday},</if>
+            <if test="locationProvince != null and locationProvince != ''">#{locationProvince},</if>
+            <if test="locationCity != null and locationCity != ''">#{locationCity},</if>
+            <if test="locationDistrict != null and locationDistrict != ''">#{locationDistrict},</if>
+            <if test="socialWeibo != null and socialWeibo != ''">#{socialWeibo},</if>
+            <if test="socialGithub != null and socialGithub != ''">#{socialGithub},</if>
+            <if test="socialZhihu != null and socialZhihu != ''">#{socialZhihu},</if>
+            <if test="isVerified != null">#{isVerified},</if>
+            <if test="openId != null and openId != ''">#{openId},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateUserProfileExt" parameterType="UserProfileExt">
+        update user_profile_ext
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="profession != null and profession != ''">profession = #{profession},</if>
+            <if test="bio != null">bio = #{bio},</if>
+            <if test="website != null and website != ''">website = #{website},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="locationProvince != null and locationProvince != ''">location_province = #{locationProvince},</if>
+            <if test="locationCity != null and locationCity != ''">location_city = #{locationCity},</if>
+            <if test="locationDistrict != null and locationDistrict != ''">location_district = #{locationDistrict},</if>
+            <if test="socialWeibo != null and socialWeibo != ''">social_weibo = #{socialWeibo},</if>
+            <if test="socialGithub != null and socialGithub != ''">social_github = #{socialGithub},</if>
+            <if test="socialZhihu != null and socialZhihu != ''">social_zhihu = #{socialZhihu},</if>
+            <if test="isVerified != null">is_verified = #{isVerified},</if>
+            <if test="openId != null and openId != ''">open_id = #{openId},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserProfileExtById" parameterType="Long">
+        delete from user_profile_ext where id = #{id}
+    </delete>
+
+    <delete id="deleteUserProfileExtByIds" parameterType="String">
+        delete from user_profile_ext where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteUserProfileExtByUserId" parameterType="Long">
+        delete from user_profile_ext where user_id = #{userId}
+    </delete>
+
+</mapper>

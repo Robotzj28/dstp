@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RuleConfigGraphMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.RuleConfigGraph" id="RuleConfigGraphResult">
+        <id     property="id"           column="id"            />
+        <result property="ruleId"       column="rule_id"       />
+        <result property="graphData"    column="graph_data"    />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateTime"   column="update_time"   />
+        <result property="topLevelGraphData" column="top_level_graph_data" />
+    </resultMap>
+    
+    <select id="selectByRuleId" parameterType="Long" resultMap="RuleConfigGraphResult">
+        select id, rule_id, graph_data, create_time, update_time, top_level_graph_data
+        from rule_config_graph
+        where rule_id = #{ruleId}
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="RuleConfigGraphResult">
+        select id, rule_id, graph_data, create_time, update_time, top_level_graph_data
+        from rule_config_graph
+        where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.RuleConfigGraph" useGeneratedKeys="true" keyProperty="id">
+        insert into rule_config_graph
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">rule_id,</if>
+            <if test="graphData != null">graph_data,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="topLevelGraphData != null">top_level_graph_data,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="graphData != null">#{graphData},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="topLevelGraphData != null">#{topLevelGraphData},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.RuleConfigGraph">
+        update rule_config_graph
+        <set>
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="graphData != null">graph_data = #{graphData},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="topLevelGraphData != null">top_level_graph_data = #{topLevelGraphData},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from rule_config_graph where id = #{id}
+    </delete>
+    
+    <delete id="deleteByRuleId" parameterType="Long">
+        delete from rule_config_graph where rule_id = #{ruleId}
+    </delete>
+</mapper>

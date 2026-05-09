@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectTagRelationMapper">
+    
+    <resultMap type="ProjectTagRelation" id="ProjectTagRelationResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="tagId"    column="tag_id"    />
+        <result property="assignedBy"    column="assigned_by"    />
+        <result property="assignedTime"    column="assigned_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectProjectTagRelationVo">
+        select id, project_id, tag_id, assigned_by, assigned_time, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark from project_tag_relations
+    </sql>
+
+    <select id="selectProjectTagRelationList" parameterType="ProjectTagRelation" resultMap="ProjectTagRelationResult">
+        <include refid="selectProjectTagRelationVo"/>
+        <where>  
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="tagId != null "> and tag_id = #{tagId}</if>
+            <if test="assignedBy != null "> and assigned_by = #{assignedBy}</if>
+            <if test="assignedTime != null "> and assigned_time = #{assignedTime}</if>
+            and del_flag = '0'
+        </where>
+        order by assigned_time desc
+    </select>
+    
+    <select id="selectProjectTagRelationById" parameterType="Long" resultMap="ProjectTagRelationResult">
+        <include refid="selectProjectTagRelationVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectRelationsByProjectId" parameterType="Long" resultMap="ProjectTagRelationResult">
+        <include refid="selectProjectTagRelationVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by assigned_time desc
+    </select>
+
+    <select id="selectRelationsByTagId" parameterType="Long" resultMap="ProjectTagRelationResult">
+        <include refid="selectProjectTagRelationVo"/>
+        where tag_id = #{tagId} and del_flag = '0'
+        order by assigned_time desc
+    </select>
+
+    <select id="selectRelationByProjectAndTag" resultMap="ProjectTagRelationResult">
+        <include refid="selectProjectTagRelationVo"/>
+        where project_id = #{projectId} and tag_id = #{tagId} and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="countRelationsByProjectId" parameterType="Long" resultType="int">
+        select count(*) from project_tag_relations 
+        where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="countRelationsByTagId" parameterType="Long" resultType="int">
+        select count(*) from project_tag_relations 
+        where tag_id = #{tagId} and del_flag = '0'
+    </select>
+
+    <select id="existsRelation" resultType="boolean">
+        select count(*) > 0 from project_tag_relations 
+        where project_id = #{projectId} and tag_id = #{tagId} and del_flag = '0'
+    </select>
+
+    <insert id="insertProjectTagRelation" parameterType="ProjectTagRelation" useGeneratedKeys="true" keyProperty="id">
+        insert into project_tag_relations
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="tagId != null">tag_id,</if>
+            <if test="assignedBy != null">assigned_by,</if>
+            <if test="assignedTime != null">assigned_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="tagId != null">#{tagId},</if>
+            <if test="assignedBy != null">#{assignedBy},</if>
+            <if test="assignedTime != null">#{assignedTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertRelations" parameterType="java.util.List">
+        insert into project_tag_relations(project_id, tag_id, assigned_by, assigned_time, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.projectId}, #{item.tagId}, #{item.assignedBy}, #{item.assignedTime}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateProjectTagRelation" parameterType="ProjectTagRelation">
+        update project_tag_relations
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="tagId != null">tag_id = #{tagId},</if>
+            <if test="assignedBy != null">assigned_by = #{assignedBy},</if>
+            <if test="assignedTime != null">assigned_time = #{assignedTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectTagRelationById" parameterType="Long">
+        update project_tag_relations set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectTagRelationByIds" parameterType="String">
+        update project_tag_relations set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteRelationsByProjectId" parameterType="Long">
+        update project_tag_relations set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+    <delete id="deleteRelationsByTagId" parameterType="Long">
+        update project_tag_relations set del_flag = '2' where tag_id = #{tagId}
+    </delete>
+
+    <delete id="deleteRelationByProjectAndTag">
+        update project_tag_relations set del_flag = '2' 
+        where project_id = #{projectId} and tag_id = #{tagId}
+    </delete>
+
+    <delete id="batchDeleteRelationsByTagIds">
+        update project_tag_relations set del_flag = '2' 
+        where project_id = #{projectId} and tag_id in
+        <foreach item="tagId" collection="tagIds" open="(" separator="," close=")">
+            #{tagId}
+        </foreach>
+    </delete>
+
+</mapper> 

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectContractFileMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectContractFile" id="ProjectContractFileResult">
+        <result property="contractId" column="contract_id"/>
+        <result property="fileId" column="file_id"/>
+        <result property="name" column="name"/>
+        <result property="version" column="version"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="fileType" column="file_type"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="creator" column="creator"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updater" column="updater"/>
+        <result property="updaterId" column="updater_id"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectContractFile">
+        insert into project_contract_file (
+            contract_id,
+            file_id,
+            name,
+            version,
+            file_url,
+            file_type,
+            file_size,
+            creator,
+            creator_id,
+            create_time,
+            del_flag
+        ) values (
+            #{contractId},
+            #{fileId},
+            #{name},
+            #{version},
+            #{fileUrl},
+            #{fileType},
+            #{fileSize},
+            #{creator},
+            #{creatorId},
+            #{createTime},
+            #{delFlag}
+        )
+    </insert>
+
+    <update id="updateByFileId" parameterType="com.ruoyi.dev.domain.ProjectContractFile">
+        update project_contract_file
+        <set>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updater != null">updater = #{updater},</if>
+            <if test="updaterId != null">updater_id = #{updaterId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where contract_id = #{contractId} and file_id = #{fileId}
+    </update>
+    
+    <select id="selectByContractId" parameterType="Long" resultMap="ProjectContractFileResult">
+        select
+        <include refid="Base_Column_List"/>
+        from project_contract_file
+        where contract_id = #{contractId} and del_flag = '0'
+    </select>
+    
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectContractFile">
+        update project_contract_file
+        <set>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updater != null">updater = #{updater},</if>
+            <if test="updaterId != null">updater_id = #{updaterId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <select id="selectByFileId" parameterType="String" resultMap="ProjectContractFileResult">
+        select
+        <include refid="Base_Column_List"/>
+        from project_contract_file
+        where file_id = #{fileId}
+    </select>
+    
+    <delete id="deleteByContractId" parameterType="Long">
+        delete from project_contract_file
+        where contract_id = #{contractId}
+    </delete>
+    
+    <select id="checkFileExists" resultType="int">
+        select count(1)
+        from project_contract_file
+        where contract_id = #{contractId}
+        and file_id = #{fileId}
+        and del_flag = '0'
+    </select>
+    
+    <sql id="Base_Column_List">
+        contract_id,
+        file_id,
+        name,
+        version,
+        file_url,
+        file_type,
+        file_size,
+        creator,
+        creator_id,
+        create_time,
+        updater,
+        updater_id,
+        update_time,
+        del_flag
+    </sql>
+</mapper>

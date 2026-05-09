@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.PromptTagMapper">
+
+    <resultMap type="PromptTag" id="PromptTagResult">
+        <result property="id" column="id" />
+        <result property="promptId" column="prompt_id" />
+        <result property="tagName" column="tag_name" />
+        <result property="tagDesc" column="tag_desc" />
+        <result property="tagType" column="tag_type" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectPromptTagVo">
+        select id, prompt_id, tag_name, tag_desc, tag_type, del_flag,
+               create_by, create_time, update_by, update_time
+        from prompt_tags
+    </sql>
+
+    <select id="selectPromptTagById" parameterType="Long" resultMap="PromptTagResult">
+        <include refid="selectPromptTagVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectTagsByPromptId" parameterType="String" resultMap="PromptTagResult">
+        <include refid="selectPromptTagVo"/>
+        where prompt_id = #{promptId} and del_flag = '0'
+        order by create_time asc
+    </select>
+
+    <insert id="insertPromptTag" parameterType="PromptTag">
+        insert into prompt_tags (prompt_id, tag_name, tag_desc, tag_type, del_flag,
+                                 create_by, create_time, update_by, update_time)
+        values (#{promptId}, #{tagName}, #{tagDesc}, #{tagType}, #{delFlag},
+                #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <insert id="batchInsertPromptTags" parameterType="list">
+        insert into prompt_tags (prompt_id, tag_name, tag_desc, tag_type, del_flag,
+                                 create_by, create_time, update_by, update_time)
+        values
+        <foreach collection="tags" item="item" separator=",">
+            (#{item.promptId}, #{item.tagName}, #{item.tagDesc}, #{item.tagType},
+             #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updatePromptTag" parameterType="PromptTag">
+        update prompt_tags
+        set tag_name = #{tagName},
+            tag_desc = #{tagDesc},
+            tag_type = #{tagType},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id} and del_flag = '0'
+    </update>
+
+    <delete id="deletePromptTagById" parameterType="Long">
+        update prompt_tags set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deletePromptTagByIds">
+        update prompt_tags set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deletePromptTagByPromptId" parameterType="String">
+        update prompt_tags set del_flag = '2' where prompt_id = #{promptId}
+    </delete>
+
+</mapper>

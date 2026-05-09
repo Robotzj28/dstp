@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RequirementAnalysisMapper">
+
+    <resultMap id="RequirementAnalysisResult" type="com.ruoyi.dev.domain.RequirementAnalysis">
+        <result property="id" column="id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="version" column="version"/>
+        <result property="status" column="status"/>
+        <result property="reviewerId" column="reviewer_id"/>
+        <result property="reviewResult" column="review_result"/>
+        <result property="reviewComments" column="review_comments"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="relatedRequirementIds" column="related_requirement_ids"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectRequirementAnalysisVo">
+        select id, project_id, title, content, version, status, reviewer_id, review_result, review_comments, review_time, related_requirement_ids,
+               del_flag, create_by, create_time, update_by, update_time
+        from requirement_analysis
+    </sql>
+
+    <select id="selectRequirementAnalysisById" parameterType="long" resultMap="RequirementAnalysisResult">
+        <include refid="selectRequirementAnalysisVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectRequirementAnalysisListWithParams" resultMap="RequirementAnalysisResult">
+        <include refid="selectRequirementAnalysisVo"/>
+        <where>
+            del_flag = '0'
+            <if test="analysis != null and analysis.projectId != null"> and project_id = #{analysis.projectId} </if>
+            <if test="params != null and params.status != null and params.status != ''"> and status = #{params.status} </if>
+            <if test="params != null and params.keyword != null and params.keyword != ''"> and title like concat('%', #{params.keyword}, '%') </if>
+        </where>
+        <choose>
+            <when test="params != null and params.orderBy != null and params.orderBy != ''">order by ${params.orderBy}</when>
+            <otherwise>order by update_time desc</otherwise>
+        </choose>
+        <if test="params != null and params.pageSize != null and params.pageNum != null">
+            limit ${(params.pageNum - 1) * params.pageSize}, #{params.pageSize}
+        </if>
+    </select>
+
+    <select id="countRequirementAnalysisListWithParams" resultType="int">
+        select count(1) from requirement_analysis
+        <where>
+            del_flag = '0'
+            <if test="analysis != null and analysis.projectId != null"> and project_id = #{analysis.projectId} </if>
+            <if test="params != null and params.status != null and params.status != ''"> and status = #{params.status} </if>
+            <if test="params != null and params.keyword != null and params.keyword != ''"> and title like concat('%', #{params.keyword}, '%') </if>
+        </where>
+    </select>
+
+    <insert id="insertRequirementAnalysis" parameterType="com.ruoyi.dev.domain.RequirementAnalysis" useGeneratedKeys="true" keyProperty="id">
+        insert into requirement_analysis
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="version != null and version != ''">version,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="relatedRequirementIds != null and relatedRequirementIds != ''">related_requirement_ids,</if>
+            del_flag, create_by, create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="version != null and version != ''">#{version},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="relatedRequirementIds != null and relatedRequirementIds != ''">#{relatedRequirementIds},</if>
+            '0', #{createBy}, now()
+        </trim>
+    </insert>
+
+    <update id="updateRequirementAnalysis" parameterType="com.ruoyi.dev.domain.RequirementAnalysis">
+        update requirement_analysis
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="version != null and version != ''">version = #{version},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="reviewResult != null and reviewResult != ''">review_result = #{reviewResult},</if>
+            <if test="reviewComments != null and reviewComments != ''">review_comments = #{reviewComments},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="relatedRequirementIds != null and relatedRequirementIds != ''">related_requirement_ids = #{relatedRequirementIds},</if>
+            update_by = #{updateBy},
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRequirementAnalysisById" parameterType="long">
+        delete from requirement_analysis where id = #{id}
+    </delete>
+</mapper> 

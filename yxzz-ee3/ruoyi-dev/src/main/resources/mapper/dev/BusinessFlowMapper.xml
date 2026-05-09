@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.BusinessFlowMapper">
+
+    <resultMap id="BusinessFlowResult" type="com.ruoyi.dev.domain.BusinessFlow">
+        <result property="id" column="id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="name" column="name"/>
+        <result property="category" column="category"/>
+        <result property="xml" column="xml"/>
+        <result property="previewSvg" column="preview_svg"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectBusinessFlowVo">
+        select id, project_id, name, category, xml, preview_svg, version, del_flag, create_by, create_time, update_by, update_time
+        from business_flows
+    </sql>
+
+    <select id="selectBusinessFlowById" parameterType="long" resultMap="BusinessFlowResult">
+        <include refid="selectBusinessFlowVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectBusinessFlowListWithParams" resultMap="BusinessFlowResult">
+        <include refid="selectBusinessFlowVo"/>
+        <where>
+            del_flag = '0'
+            <if test="flow != null and flow.projectId != null"> and project_id = #{flow.projectId} </if>
+            <if test="params != null and params.category != null and params.category != ''"> and category = #{params.category} </if>
+            <if test="params != null and params.keyword != null and params.keyword != ''"> and name like concat('%', #{params.keyword}, '%') </if>
+        </where>
+        <choose>
+            <when test="params != null and params.orderBy != null and params.orderBy != ''">order by ${params.orderBy}</when>
+            <otherwise>order by update_time desc</otherwise>
+        </choose>
+    </select>
+
+    <insert id="insertBusinessFlow" parameterType="com.ruoyi.dev.domain.BusinessFlow" useGeneratedKeys="true" keyProperty="id">
+        insert into business_flows
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="xml != null and xml != ''">xml,</if>
+            <if test="previewSvg != null and previewSvg != ''">preview_svg,</if>
+            <if test="version != null and version != ''">version,</if>
+            del_flag, create_by, create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="xml != null and xml != ''">#{xml},</if>
+            <if test="previewSvg != null and previewSvg != ''">#{previewSvg},</if>
+            <if test="version != null and version != ''">#{version},</if>
+            '0', #{createBy}, now()
+        </trim>
+    </insert>
+
+    <update id="updateBusinessFlow" parameterType="com.ruoyi.dev.domain.BusinessFlow">
+        update business_flows
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="xml != null and xml != ''">xml = #{xml},</if>
+            <if test="previewSvg != null and previewSvg != ''">preview_svg = #{previewSvg},</if>
+            <if test="version != null and version != ''">version = #{version},</if>
+            update_by = #{updateBy},
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBusinessFlowById" parameterType="long">
+        delete from business_flows where id = #{id}
+    </delete>
+</mapper> 

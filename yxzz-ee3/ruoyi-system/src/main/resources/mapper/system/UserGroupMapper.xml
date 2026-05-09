@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserGroupMapper">
+    
+    <resultMap type="UserGroup" id="UserGroupResult">
+        <result property="id"           column="id"            />
+        <result property="userId"       column="user_id"       />
+        <result property="groupName"    column="group_name"    />
+        <result property="description"  column="description"   />
+        <result property="memberCount"  column="member_count"  />
+        <result property="delFlag"      column="del_flag"      />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <sql id="selectUserGroupVo">
+        select id, user_id, group_name, description, member_count, del_flag, create_time, update_time from user_groups
+    </sql>
+
+    <select id="selectUserGroupList" parameterType="UserGroup" resultMap="UserGroupResult">
+        <include refid="selectUserGroupVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="groupName != null  and groupName != ''"> and group_name like concat('%', #{groupName}, '%')</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="memberCount != null "> and member_count = #{memberCount}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectUserGroupById" parameterType="Long" resultMap="UserGroupResult">
+        <include refid="selectUserGroupVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectUserGroupsByUserId" parameterType="Long" resultMap="UserGroupResult">
+        <include refid="selectUserGroupVo"/>
+        where user_id = #{userId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="checkGroupNameUnique" resultMap="UserGroupResult">
+        <include refid="selectUserGroupVo"/>
+        where user_id = #{userId} and group_name = #{groupName} and del_flag = '0' limit 1
+    </select>
+        
+    <insert id="insertUserGroup" parameterType="UserGroup" useGeneratedKeys="true" keyProperty="id">
+        insert into user_groups
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="groupName != null and groupName != ''">group_name,</if>
+            <if test="description != null">description,</if>
+            <if test="memberCount != null">member_count,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="groupName != null and groupName != ''">#{groupName},</if>
+            <if test="description != null">#{description},</if>
+            <if test="memberCount != null">#{memberCount},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserGroup" parameterType="UserGroup">
+        update user_groups
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="groupName != null and groupName != ''">group_name = #{groupName},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="memberCount != null">member_count = #{memberCount},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteUserGroupById" parameterType="Long">
+        update user_groups set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteUserGroupByIds" parameterType="String">
+        update user_groups set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="updateGroupMemberCount" parameterType="Long">
+        update user_groups 
+        set member_count = (
+            select count(*) from user_group_members 
+            where group_id = #{groupId}
+        ),
+        update_time = now()
+        where id = #{groupId}
+    </update>
+</mapper>

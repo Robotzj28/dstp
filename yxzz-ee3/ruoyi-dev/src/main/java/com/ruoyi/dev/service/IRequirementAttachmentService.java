@@ -1,0 +1,86 @@
+package com.ruoyi.dev.service;
+
+import com.ruoyi.dev.domain.RequirementAttachment;
+import java.util.List;
+
+/**
+ * 需求附件Service接口
+ * 
+ * @author ruoyi
+ * @date 2025-01-16
+ */
+public interface IRequirementAttachmentService {
+    
+    /**
+     * 查询需求附件
+     * 
+     * @param id 需求附件主键
+     * @return 需求附件
+     */
+    public RequirementAttachment selectRequirementAttachmentById(Long id);
+
+    /**
+     * 查询需求附件列表
+     * 
+     * @param requirementId 需求ID
+     * @return 需求附件集合
+     */
+    public List<RequirementAttachment> selectRequirementAttachmentList(Long requirementId);
+
+    /**
+     * 新增需求附件
+     * 
+     * @param requirementAttachment 需求附件
+     * @return 结果
+     */
+    public int insertRequirementAttachment(RequirementAttachment requirementAttachment);
+
+    /**
+     * 批量保存需求附件
+     * 
+     * @param requirementId 需求ID
+     * @param attachments 附件列表
+     * @return 结果
+     */
+    public int batchSaveAttachments(Long requirementId, List<RequirementAttachment> attachments);
+
+    /**
+     * 修改需求附件
+     * 
+     * @param requirementAttachment 需求附件
+     * @return 结果
+     */
+    public int updateRequirementAttachment(RequirementAttachment requirementAttachment);
+
+    /**
+     * 批量删除需求附件
+     * 
+     * @param ids 需要删除的需求附件主键集合
+     * @return 结果
+     */
+    public int deleteRequirementAttachmentByIds(Long[] ids);
+
+    /**
+     * 删除需求附件信息
+     * 
+     * @param id 需求附件主键
+     * @return 结果
+     */
+    public int deleteRequirementAttachmentById(Long id);
+
+    /**
+     * 根据需求ID删除所有附件
+     * 
+     * @param requirementId 需求ID
+     * @return 结果
+     */
+    public int deleteAttachmentsByRequirementId(Long requirementId);
+
+    /**
+     * 统计需求的附件数量
+     * 
+     * @param requirementId 需求ID
+     * @return 附件数量
+     */
+    public int countAttachmentsByRequirementId(Long requirementId);
+} 

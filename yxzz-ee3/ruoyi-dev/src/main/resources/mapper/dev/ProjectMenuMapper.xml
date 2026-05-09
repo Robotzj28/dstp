@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectMenuMapper">
+
+    <resultMap id="ProjectMenuResult" type="com.ruoyi.dev.domain.ProjectMenu">
+        <result property="id" column="id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="platformId" column="platform_id"/>
+        <result property="moduleId" column="module_id"/>
+        <result property="menuName" column="menu_name"/>
+        <result property="menuCode" column="menu_code"/>
+        <result property="description" column="description"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="updateUserId" column="update_user_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectProjectMenuVo">
+        select id, project_id, platform_id, module_id, menu_name, menu_code, description, sort_order, del_flag, create_user_id, update_user_id, create_by, create_time, update_by, update_time
+        from project_menus
+    </sql>
+
+    <select id="selectProjectMenuById" parameterType="long" resultMap="ProjectMenuResult">
+        <include refid="selectProjectMenuVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectProjectMenuList" parameterType="com.ruoyi.dev.domain.ProjectMenu" resultMap="ProjectMenuResult">
+        <include refid="selectProjectMenuVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId} </if>
+            <if test="moduleId != null"> and module_id = #{moduleId} </if>
+            <if test="platformId != null"> and platform_id = #{platformId} </if>
+            <if test="menuName != null and menuName != ''"> and menu_name like concat('%', #{menuName}, '%') </if>
+            <if test="menuCode != null and menuCode != ''"> and menu_code = #{menuCode} </if>
+        </where>
+        order by sort_order asc, id asc
+    </select>
+
+    <insert id="insertProjectMenu" parameterType="com.ruoyi.dev.domain.ProjectMenu" useGeneratedKeys="true" keyProperty="id">
+        insert into project_menus
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="platformId != null">platform_id,</if>
+            <if test="moduleId != null">module_id,</if>
+            <if test="menuName != null and menuName != ''">menu_name,</if>
+            <if test="menuCode != null and menuCode != ''">menu_code,</if>
+            <if test="description != null">description,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            del_flag,
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="platformId != null">#{platformId},</if>
+            <if test="moduleId != null">#{moduleId},</if>
+            <if test="menuName != null and menuName != ''">#{menuName},</if>
+            <if test="menuCode != null and menuCode != ''">#{menuCode},</if>
+            <if test="description != null">#{description},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            '0',
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateProjectMenu" parameterType="com.ruoyi.dev.domain.ProjectMenu">
+        update project_menus
+        <set>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="platformId != null">platform_id = #{platformId},</if>
+            <if test="moduleId != null">module_id = #{moduleId},</if>
+            <if test="menuName != null and menuName != ''">menu_name = #{menuName},</if>
+            <if test="menuCode != null and menuCode != ''">menu_code = #{menuCode},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectMenuById" parameterType="long">
+        delete from project_menus where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectMenuByModuleId" parameterType="long">
+        delete from project_menus where module_id = #{moduleId}
+    </delete>
+
+    <select id="selectByModuleIdAndName" resultMap="ProjectMenuResult">
+        <include refid="selectProjectMenuVo"/>
+        where project_id = #{projectId} and menu_name = #{menuName} and del_flag = '0'
+    </select>
+
+    <select id="selectMaxSortOrderByModuleId" parameterType="Long" resultType="Integer">
+        select IFNULL(max(sort_order), 0) from project_menus 
+        where module_id = #{moduleId} and del_flag = '0'
+    </select>
+</mapper> 

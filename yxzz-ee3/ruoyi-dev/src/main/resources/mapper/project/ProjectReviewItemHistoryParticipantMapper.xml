@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectReviewItemHistoryParticipantMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectReviewItemHistoryParticipant" id="ProjectReviewItemHistoryParticipantResult">
+        <id property="id" column="id"/>
+        <result property="historyId" column="history_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="position" column="position"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    
+    <sql id="selectProjectReviewItemHistoryParticipantVo">
+        select id, history_id, user_id, user_name, position, create_time
+        from project_review_item_history_participant
+    </sql>
+    
+    <select id="selectProjectReviewItemHistoryParticipantByHistoryId" parameterType="Long" resultMap="ProjectReviewItemHistoryParticipantResult">
+        <include refid="selectProjectReviewItemHistoryParticipantVo"/>
+        where history_id = #{historyId}
+    </select>
+    
+    <insert id="batchInsertProjectReviewItemHistoryParticipant" parameterType="java.util.List">
+        insert into project_review_item_history_participant(
+          history_id, user_id, user_name, position, create_time
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.historyId}, #{item.userId}, #{item.userName}, #{item.position}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectReviewItemHistoryParticipantResult">
+        <include refid="selectProjectReviewItemHistoryParticipantVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectReviewItemHistoryParticipant" resultMap="ProjectReviewItemHistoryParticipantResult">
+        <include refid="selectProjectReviewItemHistoryParticipantVo" />
+        where 1 = 1
+        <if test="historyId != null">
+            AND history_id = #{historyId}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND user_id = #{userId}
+        </if>
+        <if test="userName != null and userName != ''">
+            AND user_name like concat('%', #{userName}, '%')
+        </if>
+        <if test="position != null and position != ''">
+            AND position like concat('%', #{position}, '%')
+        </if>
+        order by create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectReviewItemHistoryParticipant" useGeneratedKeys="true" keyProperty="id">
+        insert into project_review_item_history_participant
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="historyId != null">history_id,</if>
+            <if test="userId != null and userId != ''">user_id,</if>
+            <if test="userName != null and userName != ''">user_name,</if>
+            <if test="position != null and position != ''">position,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="historyId != null">#{historyId},</if>
+            <if test="userId != null and userId != ''">#{userId},</if>
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="position != null and position != ''">#{position},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectReviewItemHistoryParticipant">
+        update project_review_item_history_participant
+        <set>
+            <if test="historyId != null">history_id = #{historyId},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="position != null and position != ''">position = #{position},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_review_item_history_participant
+        where id = #{id}
+    </delete>
+
+</mapper>

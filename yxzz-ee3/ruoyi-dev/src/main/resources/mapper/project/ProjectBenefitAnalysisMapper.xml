@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectBenefitAnalysisMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectBenefitAnalysis" id="ProjectBenefitAnalysisResult">
+        <id property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="costMethodAmount" column="cost_method_amount"/>
+        <result property="perCapitaOutputAmount" column="per_capita_output_amount"/>
+        <result property="taxRate" column="tax_rate"/>
+        <result property="calculationRuleId" column="calculation_rule_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUserId" column="update_user_id"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    
+    <sql id="selectProjectBenefitAnalysisVo">
+        select id, application_id, cost_method_amount, per_capita_output_amount, tax_rate, calculation_rule_id, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark from project_benefit_analysis
+    </sql>
+    
+    <select id="selectById" parameterType="Long" resultMap="ProjectBenefitAnalysisResult">
+        <include refid="selectProjectBenefitAnalysisVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectBenefitAnalysisByApplicationId" parameterType="Long" resultMap="ProjectBenefitAnalysisResult">
+        <include refid="selectProjectBenefitAnalysisVo"/>
+        where application_id = #{applicationId}
+    </select>
+    
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectBenefitAnalysis">
+        insert into project_benefit_analysis(
+            application_id, cost_method_amount, per_capita_output_amount, 
+            tax_rate, calculation_rule_id, create_by, create_user_id, 
+            create_time, update_by, update_user_id, update_time, remark
+        ) values (
+            #{applicationId}, #{costMethodAmount}, #{perCapitaOutputAmount}, 
+            #{taxRate}, #{calculationRuleId}, #{createBy}, #{createUserId}, 
+            #{createTime}, #{updateBy}, #{updateUserId}, #{updateTime}, #{remark}
+        )
+    </insert>
+    
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectBenefitAnalysis">
+        update project_benefit_analysis
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="costMethodAmount != null">cost_method_amount = #{costMethodAmount},</if>
+            <if test="perCapitaOutputAmount != null">per_capita_output_amount = #{perCapitaOutputAmount},</if>
+            <if test="taxRate != null">tax_rate = #{taxRate},</if>
+            <if test="calculationRuleId != null">calculation_rule_id = #{calculationRuleId},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteById" parameterType="Long">
+        delete from project_benefit_analysis where id = #{id}
+    </delete>
+    
+    <delete id="deleteByApplicationId" parameterType="Long">
+        delete from project_benefit_analysis where application_id = #{applicationId}
+    </delete>
+</mapper>

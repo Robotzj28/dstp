@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProblemMapper">
+    
+    <resultMap type="Problem" id="ProblemResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="menuId"    column="menu_id"    />
+        <result property="menuName"    column="menu_name"    />
+        <result property="problemTitle"    column="problem_title"    />
+        <result property="assignUserName"    column="assign_user_name"    />
+        <result property="problemType"    column="problem_type"    />
+        <result property="problemSource"    column="problem_source"    />
+        <result property="planStartDate"    column="plan_start_date"    />
+        <result property="planEndDate"    column="plan_end_date"    />
+        <result property="realityEndDate"    column="reality_end_date"    />
+        <result property="status"    column="status"    />
+        <result property="description"    column="description"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="isBranch"    column="is_branch"    />
+        <result property="hasChildren"    column="has_children"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createByName"    column="create_by_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="problemImg"    column="problem_img"    />
+    </resultMap>
+
+    <resultMap type="Problem" id="ProblemWithChildrenResult" extends="ProblemResult">
+        <collection property="children" javaType="java.util.List" resultMap="ProblemResult"/>
+    </resultMap>
+
+    <sql id="selectProblemVo">
+        select p.id, p.project_id, p.menu_id, p.menu_name, p.problem_title, p.assign_user_name, 
+               p.problem_type, p.problem_source, p.plan_start_date, p.plan_end_date, p.reality_end_date,
+               p.status, p.description, p.problem_img, p.parent_id, p.is_branch, p.has_children,
+               p.create_by, p.create_by_name, p.create_time, p.update_by, p.update_time, p.del_flag,
+               (select count(*) from problems c where c.parent_id = p.id and c.del_flag = '0') as childrenCount
+        from problems p
+    </sql>
+
+    <select id="selectProblemList" parameterType="Problem" resultMap="ProblemResult">
+        <include refid="selectProblemVo"/>
+        <where>  
+            p.del_flag = '0'
+            <if test="projectId != null "> and p.project_id = #{projectId}</if>
+            <if test="menuId != null  and menuId != ''"> and p.menu_id = #{menuId}</if>
+            <if test="menuName != null  and menuName != ''"> and p.menu_name like concat('%', #{menuName}, '%')</if>
+            <if test="problemTitle != null  and problemTitle != ''"> and p.problem_title like concat('%', #{problemTitle}, '%')</if>
+            <if test="assignUserName != null  and assignUserName != ''"> and p.assign_user_name like concat('%', #{assignUserName}, '%')</if>
+            <if test="problemType != null  and problemType != ''"> and p.problem_type = #{problemType}</if>
+            <if test="problemSource != null  and problemSource != ''"> and p.problem_source = #{problemSource}</if>
+            <if test="status != null  and status != ''"> and p.status = #{status}</if>
+            <if test="parentId != null"> and p.parent_id = #{parentId}</if>
+            <if test="isBranch != null  and isBranch != ''"> and p.is_branch = #{isBranch}</if>
+            <if test="params.onlyParent != null and params.onlyParent"> and p.is_branch = '0'</if>
+        </where>
+        order by
+            case p.status
+                when '4' then 1
+                when '5' then 2
+                when '0' then 3
+                when '2' then 4
+                when '1' then 5
+                when '3' then 6
+                else 7
+            end,
+            p.create_time desc
+     </select>
+    
+    <select id="selectProblemById" parameterType="Long" resultMap="ProblemResult">
+        <include refid="selectProblemVo"/>
+        where p.id = #{id} and p.del_flag = '0'
+    </select>
+
+    <select id="selectProblemDetailById" parameterType="Long" resultMap="ProblemWithChildrenResult">
+        select p.id, p.project_id, p.menu_id, p.menu_name, p.problem_title, p.assign_user_name, 
+               p.problem_type, p.problem_source, p.plan_start_date, p.plan_end_date, p.reality_end_date,
+               p.status, p.description, p.problem_img, p.parent_id, p.is_branch, p.has_children,
+               p.create_by, p.create_by_name, p.create_time, p.update_by, p.update_time, p.del_flag,
+               c.id as "children.id", c.problem_title as "children.problemTitle", 
+               c.assign_user_name as "children.assignUserName", c.status as "children.status",
+               c.create_time as "children.createTime", c.is_branch as "children.isBranch"
+        from problems p
+        left join problems c on p.id = c.parent_id and c.del_flag = '0'
+        where p.id = #{id} and p.del_flag = '0'
+        order by c.create_time asc
+    </select>
+
+    <select id="selectChildrenByParentId" parameterType="Long" resultMap="ProblemResult">
+        <include refid="selectProblemVo"/>
+        where p.parent_id = #{parentId} and p.del_flag = '0'
+        order by p.create_time asc
+    </select>
+
+    <select id="selectProblemsByProjectId" parameterType="Long" resultMap="ProblemResult">
+        <include refid="selectProblemVo"/>
+        where p.project_id = #{projectId} and p.del_flag = '0'
+        order by p.create_time desc
+    </select>
+
+    <select id="checkProblemTitleUnique" resultType="int">
+        select count(*) from problems 
+        where problem_title = #{problemTitle} and project_id = #{projectId} and del_flag = '0'
+        <if test="excludeId != null">
+            and id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countChildrenByParentId" parameterType="Long" resultType="int">
+        select count(*) from problems 
+        where parent_id = #{parentId} and del_flag = '0'
+    </select>
+
+    <insert id="insertProblem" parameterType="Problem" useGeneratedKeys="true" keyProperty="id">
+        insert into problems
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="menuId != null">menu_id,</if>
+            <if test="menuName != null and menuName != ''">menu_name,</if>
+            <if test="problemTitle != null and problemTitle != ''">problem_title,</if>
+            <if test="assignUserName != null and assignUserName != ''">assign_user_name,</if>
+            <if test="problemType != null and problemType != ''">problem_type,</if>
+            <if test="problemSource != null and problemSource != ''">problem_source,</if>
+            <if test="planStartDate != null">plan_start_date,</if>
+            <if test="planEndDate != null">plan_end_date,</if>
+            <if test="realityEndDate != null">reality_end_date,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="description != null">description,</if>
+            <if test="problemImg != null and problemImg != ''">problem_img,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="isBranch != null and isBranch != ''">is_branch,</if>
+            <if test="hasChildren != null">has_children,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createByName != null and createByName != ''">create_by_name,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="menuId != null">#{menuId},</if>
+            <if test="menuName != null and menuName != ''">#{menuName},</if>
+            <if test="problemTitle != null and problemTitle != ''">#{problemTitle},</if>
+            <if test="assignUserName != null and assignUserName != ''">#{assignUserName},</if>
+            <if test="problemType != null and problemType != ''">#{problemType},</if>
+            <if test="problemSource != null and problemSource != ''">#{problemSource},</if>
+            <if test="planStartDate != null">#{planStartDate},</if>
+            <if test="planEndDate != null">#{planEndDate},</if>
+            <if test="realityEndDate != null">#{realityEndDate},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="description != null">#{description},</if>
+            <if test="problemImg != null and problemImg != ''">#{problemImg},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="isBranch != null and isBranch != ''">#{isBranch},</if>
+            <if test="hasChildren != null">#{hasChildren},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createByName != null and createByName != ''">#{createByName},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertProblems" parameterType="java.util.List">
+        insert into problems (project_id, menu_id, menu_name, problem_title, assign_user_name, 
+                             problem_type, problem_source, plan_start_date, plan_end_date, status, 
+                             description, parent_id, is_branch, has_children, problem_img, create_by, create_by_name, create_time)
+        values
+        <foreach collection="problems" item="problem" separator=",">
+            (#{problem.projectId}, #{problem.menuId}, #{problem.menuName}, #{problem.problemTitle}, 
+             #{problem.assignUserName}, #{problem.problemType}, #{problem.problemSource}, 
+             #{problem.planStartDate}, #{problem.planEndDate}, #{problem.status}, #{problem.description}, 
+             #{problem.parentId}, #{problem.isBranch}, #{problem.hasChildren}, #{problem.problemImg}, #{problem.createBy}, 
+             #{problem.createByName}, #{problem.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateProblem" parameterType="Problem">
+        update problems
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="menuId != null">menu_id = #{menuId},</if>
+            <if test="menuName != null and menuName != ''">menu_name = #{menuName},</if>
+            <if test="problemTitle != null and problemTitle != ''">problem_title = #{problemTitle},</if>
+            <if test="assignUserName != null and assignUserName != ''">assign_user_name = #{assignUserName},</if>
+            <if test="problemType != null and problemType != ''">problem_type = #{problemType},</if>
+            <if test="problemImg != null and problemImg != ''">problem_img = #{problemImg},</if>
+            <if test="problemSource != null and problemSource != ''">problem_source = #{problemSource},</if>
+            <if test="planStartDate != null">plan_start_date = #{planStartDate},</if>
+            <if test="planEndDate != null">plan_end_date = #{planEndDate},</if>
+            <if test="realityEndDate != null">reality_end_date = #{realityEndDate},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="hasChildren != null">has_children = #{hasChildren},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateParentHasChildren">
+        update problems set has_children = #{hasChildren} where id = #{parentId}
+    </update>
+
+    <delete id="deleteProblemById" parameterType="Long">
+        update problems set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteProblemByIds" parameterType="String">
+        update problems set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 统计相关查询 -->
+    <select id="selectStatusStatistics" resultType="java.util.Map">
+        select status, count(*) as count
+        from problems 
+        where project_id = #{projectId} and del_flag = '0'
+        <if test="menuId != null and menuId != ''">
+            and menu_id = #{menuId}
+        </if>
+        group by status
+    </select>
+
+    <select id="selectTypeStatistics" resultType="java.util.Map">
+        select problem_type as problemType, count(*) as count
+        from problems 
+        where project_id = #{projectId} and del_flag = '0'
+        <if test="menuId != null and menuId != ''">
+            and menu_id = #{menuId}
+        </if>
+        group by problem_type
+    </select>
+
+    <select id="selectSourceStatistics" resultType="java.util.Map">
+        select problem_source as problemSource, count(*) as count
+        from problems 
+        where project_id = #{projectId} and del_flag = '0'
+        <if test="menuId != null and menuId != ''">
+            and menu_id = #{menuId}
+        </if>
+        group by problem_source
+    </select>
+
+    <select id="selectMenuStatistics" resultType="java.util.Map">
+        select menu_id as menuId, menu_name as menuName, count(*) as count
+        from problems 
+        where project_id = #{projectId} and del_flag = '0'
+        group by menu_id, menu_name
+        order by count desc
+    </select>
+
+    <select id="selectTrendData" resultType="java.util.Map">
+        select 
+            date(create_time) as date,
+            count(*) as newCount,
+            sum(case when status = '1' then 1 else 0 end) as solvedCount
+        from problems
+        where project_id = #{projectId} and del_flag = '0'
+        and date(create_time) between #{startDate} and #{endDate}
+        group by date(create_time)
+        order by date
+    </select>
+
+    <select id="selectProblemStatistics" resultType="java.util.Map">
+        select 
+            count(*) as totalCount,
+            sum(case when status = '0' then 1 else 0 end) as pendingCount,
+            sum(case when status = '1' then 1 else 0 end) as passedCount,
+            sum(case when status = '2' then 1 else 0 end) as failedCount,
+            sum(case when status = '3' then 1 else 0 end) as suspendedCount,
+            sum(case when status = '4' then 1 else 0 end) as notStartedCount,
+            sum(case when status = '5' then 1 else 0 end) as inProgressCount,
+            sum(case when problem_type = '1' then 1 else 0 end) as bugCount,
+            sum(case when problem_type = '2' then 1 else 0 end) as optimizationCount,
+            sum(case when problem_source = '1' then 1 else 0 end) as customerCount,
+            sum(case when problem_source = '2' then 1 else 0 end) as internalCount
+        from problems 
+        where project_id = #{params.projectId} and del_flag = '0'
+        <if test="params.menuId != null and params.menuId != ''">
+            and menu_id = #{params.menuId}
+        </if>
+    </select>
+
+</mapper>

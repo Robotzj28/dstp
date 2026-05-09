@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.PublicPromptMapper">
+
+    <resultMap type="com.ruoyi.dev.domain.PublicPrompt" id="PublicPromptResult">
+        <result property="id" column="id" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="tagsStr" column="tags_str" />
+        <result property="content" column="content" />
+        <result property="url" column="url" />
+        <result property="typeId" column="type_id" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <resultMap type="com.ruoyi.dev.domain.PublicPrompt" id="PublicPromptListResult">
+        <result property="id" column="id" />
+        <result property="title" column="title" />
+        <result property="description" column="description" />
+        <result property="tagsStr" column="tags_str" />
+        <result property="url" column="url" />
+        <result property="typeId" column="type_id" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+        <result property="delFlag" column="del_flag" />
+        <!-- 列表预览字段 -->
+        <result property="contentPreview" column="content_preview" />
+    </resultMap>
+
+    <sql id="selectPublicPromptVo">
+        select id, title, description, tags_str, content, url, type_id,
+               create_by, create_user_id, create_time,
+               update_by, update_time, remark, del_flag
+        from public_prompts
+    </sql>
+
+    <!-- 详情：返回完整内容 -->
+    <select id="selectPublicPromptById" parameterType="String" resultMap="PublicPromptResult">
+        <include refid="selectPublicPromptVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 列表：不返回完整content，提供contentPreview（前200字） -->
+    <select id="selectPublicPromptList" parameterType="map" resultMap="PublicPromptListResult">
+        select p.id, p.title, p.description, p.tags_str, p.url, p.type_id,
+               p.create_by, p.create_user_id, p.create_time,
+               p.update_by, p.update_time, p.remark, p.del_flag,
+               p.content as content_preview
+        from public_prompts p
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (p.title like concat('%', #{keyword}, '%')
+                 or p.description like concat('%', #{keyword}, '%')
+                 or p.tags_str like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="typeId != null and typeId != ''">
+                and p.type_id = #{typeId}
+            </if>
+            and p.del_flag = '0'
+        </where>
+        order by p.create_time desc
+    </select>
+
+    <select id="selectPublicPromptByIds" parameterType="list" resultMap="PublicPromptResult">
+        <include refid="selectPublicPromptVo"/>
+        where del_flag = '0' and id in
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="insertPublicPrompt" parameterType="com.ruoyi.dev.domain.PublicPrompt">
+        insert into public_prompts
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="tagsStr != null and tagsStr != ''">tags_str,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="url != null and url != ''">url,</if>
+            <if test="typeId != null and typeId != ''">type_id,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="tagsStr != null and tagsStr != ''">#{tagsStr},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="url != null and url != ''">#{url},</if>
+            <if test="typeId != null and typeId != ''">#{typeId},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePublicPrompt" parameterType="com.ruoyi.dev.domain.PublicPrompt">
+        update public_prompts
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="tagsStr != null and tagsStr != ''">tags_str = #{tagsStr},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="url != null and url != ''">url = #{url},</if>
+            <if test="typeId != null and typeId != ''">type_id = #{typeId},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </set>
+        where id = #{id} and del_flag = '0'
+    </update>
+
+    <delete id="deletePublicPromptById" parameterType="String">
+        delete from public_prompts where id = #{id}
+    </delete>
+</mapper>

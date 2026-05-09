@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserGroupMemberMapper">
+    
+    <resultMap type="UserGroupMember" id="UserGroupMemberResult">
+        <result property="id"               column="id"                />
+        <result property="groupId"          column="group_id"          />
+        <result property="memberUserId"     column="member_user_id"    />
+        <result property="addTime"          column="add_time"          />
+        <result property="memberUserName"   column="member_user_name"  />
+        <result property="memberNickName"   column="member_nick_name"  />
+        <result property="memberAvatar"     column="member_avatar"     />
+    </resultMap>
+
+    <sql id="selectUserGroupMemberVo">
+        select id, group_id, member_user_id, add_time from user_group_members
+    </sql>
+
+    <select id="selectUserGroupMemberList" parameterType="UserGroupMember" resultMap="UserGroupMemberResult">
+        <include refid="selectUserGroupMemberVo"/>
+        <where>  
+            <if test="groupId != null "> and group_id = #{groupId}</if>
+            <if test="memberUserId != null "> and member_user_id = #{memberUserId}</if>
+        </where>
+        order by add_time desc
+    </select>
+    
+    <select id="selectUserGroupMemberById" parameterType="Long" resultMap="UserGroupMemberResult">
+        <include refid="selectUserGroupMemberVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectMembersByGroupId" parameterType="Long" resultMap="UserGroupMemberResult">
+        select 
+            ugm.id, 
+            ugm.group_id, 
+            ugm.member_user_id, 
+            ugm.add_time,
+            u.user_name as member_user_name,
+            u.nick_name as member_nick_name,
+            u.avatar as member_avatar
+        from user_group_members ugm
+        left join sys_user u on ugm.member_user_id = u.user_id
+        where ugm.group_id = #{groupId}
+        order by ugm.add_time desc
+    </select>
+
+    <select id="checkMemberExists" resultMap="UserGroupMemberResult">
+        <include refid="selectUserGroupMemberVo"/>
+        where group_id = #{groupId} and member_user_id = #{memberUserId} limit 1
+    </select>
+
+    <select id="countMembersByGroupId" parameterType="Long" resultType="int">
+        select count(*) from user_group_members where group_id = #{groupId}
+    </select>
+        
+    <insert id="insertUserGroupMember" parameterType="UserGroupMember" useGeneratedKeys="true" keyProperty="id">
+        insert into user_group_members
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="groupId != null">group_id,</if>
+            <if test="memberUserId != null">member_user_id,</if>
+            <if test="addTime != null">add_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="groupId != null">#{groupId},</if>
+            <if test="memberUserId != null">#{memberUserId},</if>
+            <if test="addTime != null">#{addTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserGroupMember" parameterType="UserGroupMember">
+        update user_group_members
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="groupId != null">group_id = #{groupId},</if>
+            <if test="memberUserId != null">member_user_id = #{memberUserId},</if>
+            <if test="addTime != null">add_time = #{addTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserGroupMemberById" parameterType="Long">
+        delete from user_group_members where id = #{id}
+    </delete>
+
+    <delete id="deleteUserGroupMemberByGroupAndUser">
+        delete from user_group_members 
+        where group_id = #{groupId} and member_user_id = #{memberUserId}
+    </delete>
+
+    <delete id="deleteUserGroupMembersByGroupId" parameterType="Long">
+        delete from user_group_members where group_id = #{groupId}
+    </delete>
+
+    <delete id="deleteUserGroupMemberByIds" parameterType="String">
+        delete from user_group_members where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

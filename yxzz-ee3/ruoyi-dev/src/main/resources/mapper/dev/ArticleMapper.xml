@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ArticleMapper">
+    
+    <resultMap type="Article" id="ArticleResult">
+        <result property="id"                column="id"                 />
+        <result property="title"             column="title"              />
+        <result property="content"           column="content"            />
+        <result property="summary"           column="summary"            />
+        <result property="cover"             column="cover"              />
+        <result property="category"          column="category"           />
+        <result property="status"            column="status"             />
+        <result property="visibility"        column="visibility"         />
+        <result property="commentSetting"    column="comment_setting"    />
+        <result property="authorId"          column="author_id"          />
+        <result property="authorName"        column="author_name"        />
+        <result property="views"             column="views"              />
+        <result property="likes"             column="likes"              />
+        <result property="comments"          column="comments"           />
+        <result property="shares"            column="shares"             />
+        <result property="publishTime"       column="publish_time"       />
+        <result property="createBy"          column="create_by"          />
+        <result property="createTime"        column="create_time"        />
+        <result property="updateBy"          column="update_by"          />
+        <result property="updateTime"        column="update_time"        />
+        <result property="remark"            column="remark"             />
+        <result property="delFlag"           column="del_flag"           />
+    </resultMap>
+
+    <sql id="selectArticleVo">
+        select id, title, content, summary, cover, category, status, visibility, comment_setting, 
+               author_id, author_name, views, likes, comments, shares, publish_time, 
+               create_by, create_time, update_by, update_time, remark, del_flag 
+        from articles
+    </sql>
+
+    <select id="selectArticleList" parameterType="Article" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            del_flag = '0'
+            <if test="id != null and id != ''"> and id = #{id}</if>
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="visibility != null and visibility != ''"> and visibility = #{visibility}</if>
+            <if test="authorId != null and authorId != ''"> and author_id = #{authorId}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectArticleListWithParams" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            del_flag = '0'
+            <if test="article.id != null and article.id != ''"> and id = #{article.id}</if>
+            <if test="article.title != null and article.title != ''"> and title like concat('%', #{article.title}, '%')</if>
+            <if test="article.category != null and article.category != ''"> and category = #{article.category}</if>
+            <if test="article.status != null and article.status != ''"> and status = #{article.status}</if>
+            <if test="article.visibility != null and article.visibility != ''"> and visibility = #{article.visibility}</if>
+            <if test="article.authorId != null and article.authorId != ''"> and author_id = #{article.authorId}</if>
+            <if test="params.keyword != null and params.keyword != ''">
+                and (title like concat('%', #{params.keyword}, '%') or summary like concat('%', #{params.keyword}, '%'))
+            </if>
+            <if test="params.startTime != null and params.startTime != ''">
+                and create_time >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and create_time &lt;= #{params.endTime}
+            </if>
+        </where>
+        <if test="params.orderBy != null and params.orderBy != ''">
+            order by ${params.orderBy}
+        </if>
+        <if test="params.orderBy == null or params.orderBy == ''">
+            order by create_time desc
+        </if>
+    </select>
+
+    <select id="selectMyArticleList" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            del_flag = '0' and author_id = #{authorId}
+            <if test="params.keyword != null and params.keyword != ''">
+                and (title like concat('%', #{params.keyword}, '%') or summary like concat('%', #{params.keyword}, '%'))
+            </if>
+            <if test="params.status != null and params.status != ''"> and status = #{params.status}</if>
+            <if test="params.category != null and params.category != ''"> and category = #{params.category}</if>
+            <if test="params.startTime != null and params.startTime != ''">
+                and create_time >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and create_time &lt;= #{params.endTime}
+            </if>
+        </where>
+        <if test="params.orderBy != null and params.orderBy != ''">
+            order by ${params.orderBy}
+        </if>
+
+    </select>
+    
+    <select id="selectArticleById" parameterType="String" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+        
+    <insert id="insertArticle" parameterType="Article">
+        insert into articles
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="summary != null">summary,</if>
+            <if test="cover != null">cover,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="status != null">status,</if>
+            <if test="visibility != null">visibility,</if>
+            <if test="commentSetting != null">comment_setting,</if>
+            <if test="authorId != null">author_id,</if>
+            <if test="authorName != null">author_name,</if>
+            <if test="views != null">views,</if>
+            <if test="likes != null">likes,</if>
+            <if test="comments != null">comments,</if>
+            <if test="shares != null">shares,</if>
+            <if test="publishTime != null">publish_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            del_flag
+         </trim>
+         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="cover != null">#{cover},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="status != null">#{status},</if>
+            <if test="visibility != null">#{visibility},</if>
+            <if test="commentSetting != null">#{commentSetting},</if>
+            <if test="authorId != null">#{authorId},</if>
+            <if test="authorName != null">#{authorName},</if>
+            <if test="views != null">#{views},</if>
+            <if test="likes != null">#{likes},</if>
+            <if test="comments != null">#{comments},</if>
+            <if test="shares != null">#{shares},</if>
+            <if test="publishTime != null">#{publishTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            '0'
+         </trim>
+    </insert>
+
+    <update id="updateArticle" parameterType="Article">
+        update articles
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="visibility != null">visibility = #{visibility},</if>
+            <if test="commentSetting != null">comment_setting = #{commentSetting},</if>
+            <if test="views != null">views = #{views},</if>
+            <if test="likes != null">likes = #{likes},</if>
+            <if test="comments != null">comments = #{comments},</if>
+            <if test="shares != null">shares = #{shares},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteArticleById" parameterType="String">
+        update articles set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteArticleByIds" parameterType="String">
+        update articles set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="publishArticle">
+        update articles 
+        set status = 'published', publish_time = #{publishTime}
+        where id = #{id}
+    </update>
+
+    <update id="unpublishArticle">
+        update articles 
+        set status = 'unpublished', remark = #{reason}
+        where id = #{id}
+    </update>
+
+    <update id="updateArticleStats">
+        update articles 
+        set ${field} = ${field} + #{increment}
+        where id = #{id}
+    </update>
+
+    <select id="selectArticleStatistics" resultType="com.ruoyi.dev.domain.vo.ArticleStatsVO">
+        select 
+            count(case when status = 'published' then 1 end) as articlesTotal,
+            coalesce(sum(case when status = 'published' then views else 0 end), 0) as totalViews,
+            coalesce(sum(case when status = 'published' then likes else 0 end), 0) as totalLikes,
+            coalesce(sum(case when status = 'published' then comments else 0 end), 0) as totalComments,
+            count(case when status = 'published' then 1 end) as publishedCount,
+            count(case when status = 'draft' then 1 end) as draftCount,
+            count(case when status = 'reviewing' then 1 end) as reviewingCount
+        from articles 
+        where author_id = #{authorId} and del_flag = '0'
+        <if test="timeRange != null and timeRange != 'all'">
+            <if test="timeRange == '7d'">
+                and create_time >= date_sub(now(), interval 7 day)
+            </if>
+            <if test="timeRange == '30d'">
+                and create_time >= date_sub(now(), interval 30 day)
+            </if>
+            <if test="timeRange == '90d'">
+                and create_time >= date_sub(now(), interval 90 day)
+            </if>
+            <if test="timeRange == '1y'">
+                and create_time >= date_sub(now(), interval 1 year)
+            </if>
+        </if>
+    </select>
+
+    <select id="selectCategoryStatistics" resultType="com.ruoyi.dev.domain.vo.ArticleStatsVO$CategoryStatsVO">
+        select 
+            category,
+            case 
+                when category = 'tech' then '技术分享'
+                when category = 'design' then '产品设计'
+                when category = 'product' then '产品规划'
+                when category = 'career' then '职场发展'
+                when category = 'life' then '生活感悟'
+                else category 
+            end as categoryName,
+            count(*) as count,
+            coalesce(sum(views), 0) as views,
+            coalesce(sum(likes), 0) as likes
+        from articles 
+        where author_id = #{authorId} and del_flag = '0' and status = 'published'
+        group by category
+        order by count desc
+    </select>
+
+    <select id="selectTrendData" resultType="com.ruoyi.dev.domain.vo.ArticleStatsVO$TrendDataVO">
+        select 
+            date_format(stat_date, '%Y-%m-%d') as date,
+            coalesce(sum(views), 0) as views,
+            coalesce(sum(likes), 0) as likes,
+            coalesce(sum(comments), 0) as comments
+        from article_statistics s
+        inner join articles a on s.article_id = a.id
+        where a.author_id = #{authorId} and a.del_flag = '0'
+        <if test="timeRange != null and timeRange != 'all'">
+            <if test="timeRange == '7d'">
+                and s.stat_date >= date_sub(curdate(), interval 7 day)
+            </if>
+            <if test="timeRange == '30d'">
+                and s.stat_date >= date_sub(curdate(), interval 30 day)
+            </if>
+            <if test="timeRange == '90d'">
+                and s.stat_date >= date_sub(curdate(), interval 90 day)
+            </if>
+        </if>
+        group by stat_date
+        order by stat_date desc
+        limit 30
+    </select>
+
+    <select id="checkArticleOwnership" resultType="int">
+        select count(*) from articles 
+        where id = #{id} and author_id = #{authorId} and del_flag = '0'
+    </select>
+
+    <!-- 更新文章浏览量 -->
+    <update id="incrementArticleViews" parameterType="String">
+        update articles 
+        set views = coalesce(views, 0) + 1, update_time = now()
+        where id = #{articleId} and del_flag = '0'
+    </update>
+
+    <!-- 更新文章点赞数 -->
+    <update id="updateArticleLikes" parameterType="map">
+        update articles 
+        set likes = coalesce(likes, 0) + #{increment}, update_time = now()
+        where id = #{articleId} and del_flag = '0'
+    </update>
+
+    <!-- 获取文章详细信息（包含当前用户的互动状态） -->
+    <select id="selectArticleWithInteraction" resultType="map">
+        select 
+            a.id, a.title, a.content, a.summary, a.cover, a.category, a.status, 
+            a.visibility, a.comment_setting, a.author_id, a.author_name, 
+            a.views, a.likes, a.comments, a.shares, a.publish_time, 
+            a.create_by, a.create_time, a.update_by, a.update_time, a.remark,
+            case when af.id is not null then 1 else 0 end as isFavorited,
+            case when al.id is not null then 1 else 0 end as isLiked
+        from articles a
+        left join article_favorites af on a.id = af.article_id and af.user_id = #{userId} and af.del_flag = '0'
+        left join article_likes al on a.id = al.article_id and al.user_id = #{userId} and al.del_flag = '0'
+        where a.id = #{articleId} and a.del_flag = '0'
+    </select>
+
+</mapper>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectQuotationItemMapper">
+
+    <resultMap id="ProjectQuotationItemResult" type="com.ruoyi.dev.domain.ProjectQuotationItem">
+        <id property="id" column="id" />
+        <result property="quotationId" column="quotation_id" />
+        <result property="category" column="category" />
+        <result property="module" column="module" />
+        <result property="functionCategory" column="function_category" />
+        <result property="functionDescription" column="function_description" />
+        <result property="workDays" column="work_days" />
+        <result property="quotedUnitPrice" column="quoted_unit_price" />
+        <result property="quotedTotal" column="quoted_total" />
+        <result property="remarks" column="remarks" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectProjectQuotationItemVo">
+        select id, quotation_id, category, module, function_category, function_description, work_days, quoted_unit_price, quoted_total, remarks, del_flag, create_time, update_time from project_quotation_item
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectQuotationItemResult">
+        <include refid="selectProjectQuotationItemVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectQuotationItem" resultMap="ProjectQuotationItemResult">
+        <include refid="selectProjectQuotationItemVo" />
+        where del_flag = '0'
+        <if test="quotationId != null">
+            AND quotation_id = #{quotationId}
+        </if>
+        <if test="category != null and category != ''">
+            AND category like concat('%', #{category}, '%')
+        </if>
+        <if test="module != null and module != ''">
+            AND module like concat('%', #{module}, '%')
+        </if>
+        <if test="functionCategory != null and functionCategory != ''">
+            AND function_category like concat('%', #{functionCategory}, '%')
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectQuotationItem" useGeneratedKeys="true" keyProperty="id">
+        insert into project_quotation_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="quotationId != null">quotation_id,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="module != null and module != ''">module,</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category,</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description,</if>
+            <if test="workDays != null">work_days,</if>
+            <if test="quotedUnitPrice != null">quoted_unit_price,</if>
+            <if test="quotedTotal != null">quoted_total,</if>
+            <if test="remarks != null and remarks != ''">remarks,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="quotationId != null">#{quotationId},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="module != null and module != ''">#{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">#{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">#{functionDescription},</if>
+            <if test="workDays != null">#{workDays},</if>
+            <if test="quotedUnitPrice != null">#{quotedUnitPrice},</if>
+            <if test="quotedTotal != null">#{quotedTotal},</if>
+            <if test="remarks != null and remarks != ''">#{remarks},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectQuotationItem">
+        update project_quotation_item
+        <set>
+            <if test="quotationId != null">quotation_id = #{quotationId},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="module != null and module != ''">module = #{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category = #{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description = #{functionDescription},</if>
+            <if test="workDays != null">work_days = #{workDays},</if>
+            <if test="quotedUnitPrice != null">quoted_unit_price = #{quotedUnitPrice},</if>
+            <if test="quotedTotal != null">quoted_total = #{quotedTotal},</if>
+            <if test="remarks != null and remarks != ''">remarks = #{remarks},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        update project_quotation_item set del_flag = '2' where id = #{id}
+    </delete>
+    
+    <update id="updateByQuotationId" parameterType="com.ruoyi.dev.domain.ProjectQuotationItem">
+        update project_quotation_item
+        <set>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="module != null and module != ''">module = #{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category = #{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description = #{functionDescription},</if>
+            <if test="workDays != null">work_days = #{workDays},</if>
+            <if test="quotedUnitPrice != null">quoted_unit_price = #{quotedUnitPrice},</if>
+            <if test="quotedTotal != null">quoted_total = #{quotedTotal},</if>
+            <if test="remarks != null and remarks != ''">remarks = #{remarks},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where quotation_id = #{quotationId}
+    </update>
+
+</mapper>

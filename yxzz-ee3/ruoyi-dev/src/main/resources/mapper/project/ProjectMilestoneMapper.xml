@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectMilestoneMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectMilestone" id="ProjectMilestoneResult">
+        <id     property="id"           column="id"           />
+        <result property="milestoneInfoId" column="milestone_info_id" />
+        <result property="name"         column="name"         />
+        <result property="deliverable"  column="deliverable"  />
+        <result property="planDate"     column="plan_date"     />
+        <result property="duration"     column="duration"     />
+        <result property="percentage"   column="percentage"   />
+        <result property="delFlag"      column="del_flag"      />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+    
+    <!-- 基础字段SQL片段 -->
+    <sql id="Base_Column_List">
+        id, milestone_info_id, name, deliverable, plan_date, 
+        duration, percentage, del_flag, create_time, update_time
+    </sql>
+    
+    <!-- 根据milestoneInfoId查询里程碑列表 -->
+    <select id="selectByMilestoneInfoId" parameterType="Long" resultMap="ProjectMilestoneResult">
+        select
+        <include refid="Base_Column_List" />
+        from project_milestone
+        where milestone_info_id = #{milestoneInfoId}
+        and del_flag = '0'
+        order by id asc
+    </select>
+    
+    <!-- 插入里程碑信息 -->
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectMilestone">
+        insert into project_milestone
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="milestoneInfoId != null">milestone_info_id,</if>
+            <if test="name != null">name,</if>
+            <if test="deliverable != null">deliverable,</if>
+            <if test="planDate != null">plan_date,</if>
+            <if test="duration != null">duration,</if>
+            <if test="percentage != null">percentage,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="milestoneInfoId != null">#{milestoneInfoId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="deliverable != null">#{deliverable},</if>
+            <if test="planDate != null">#{planDate},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="percentage != null">#{percentage},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime}</if>
+        </trim>
+    </insert>
+    
+    <!-- 根据milestoneInfoId删除里程碑 -->
+    <delete id="deleteByMilestoneInfoId" parameterType="Long">
+        delete from project_milestone
+        where milestone_info_id = #{milestoneInfoId}
+    </delete>
+</mapper>

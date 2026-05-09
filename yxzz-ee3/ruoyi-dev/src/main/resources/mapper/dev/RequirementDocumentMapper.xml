@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RequirementDocumentMapper">
+    
+    <resultMap type="RequirementDocument" id="RequirementDocumentResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="functionListId"    column="function_list_id"    />
+        <result property="type"    column="type"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="markdownContent"    column="markdown_content"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="updateUserId"    column="update_user_id"    />
+    </resultMap>
+
+    <sql id="selectRequirementDocumentVo">
+        select id, project_id, function_list_id, type, file_name, file_size, file_url, markdown_content, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark, del_flag 
+        from requirement_documents
+    </sql>
+
+    <select id="selectRequirementDocumentList" parameterType="RequirementDocument" resultMap="RequirementDocumentResult">
+        <include refid="selectRequirementDocumentVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="functionListId != null "> and function_list_id = #{functionListId}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileSize != null "> and file_size = #{fileSize}</if>
+            <if test="fileUrl != null  and fileUrl != ''"> and file_url = #{fileUrl}</if>
+            <if test="markdownContent != null  and markdownContent != ''"> and markdown_content = #{markdownContent}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectRequirementDocumentById" parameterType="Long" resultMap="RequirementDocumentResult">
+        <include refid="selectRequirementDocumentVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectRequirementDocumentByAuth" resultMap="RequirementDocumentResult">
+        <include refid="selectRequirementDocumentVo"/>
+        <where>
+            del_flag = '0'
+            and project_id = #{projectId}
+            and function_list_id = #{functionListId}
+            <if test="type != null">
+                and type = #{type}
+            </if>
+        </where>
+        limit 1
+    </select>
+
+    <select id="selectRequirementDocumentListWithParams" parameterType="map" resultMap="RequirementDocumentResult">
+        <include refid="selectRequirementDocumentVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="functionListId != null">
+                and function_list_id = #{functionListId}
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="validateFunctionListProjectRelation" resultType="int">
+        select count(1) 
+        from project_functions 
+        where project_id = #{projectId} 
+          and id = #{functionListId} 
+          and del_flag = '0'
+    </select>
+        
+    <insert id="insertRequirementDocument" parameterType="RequirementDocument" useGeneratedKeys="true" keyProperty="id">
+        insert into requirement_documents
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="functionListId != null">function_list_id,</if>
+            <if test="type != null">type,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="markdownContent != null">markdown_content,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="functionListId != null">#{functionListId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="markdownContent != null">#{markdownContent},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRequirementDocument" parameterType="RequirementDocument">
+        update requirement_documents
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="functionListId != null">function_list_id = #{functionListId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="markdownContent != null">markdown_content = #{markdownContent},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRequirementDocumentById" parameterType="Long">
+        update requirement_documents set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteRequirementDocumentByIds" parameterType="String">
+        update requirement_documents set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

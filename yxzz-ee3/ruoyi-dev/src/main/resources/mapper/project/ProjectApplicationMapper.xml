@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectApplicationMapper">
+
+    <resultMap id="ProjectApplicationResult" type="com.ruoyi.dev.domain.ProjectApplication">
+        <id property="id" column="id" />
+        <result property="projectName" column="project_name" />
+        <result property="projectType" column="project_type" />
+        <result property="projectManager" column="project_manager" />
+        <result property="projectManagerId" column="project_manager_id" />
+        <result property="projectUnit" column="project_unit" />
+        <result property="projectContact" column="project_contact" />
+        <result property="applicant" column="applicant" />
+        <result property="applicantId" column="applicant_id" />
+        <result property="applicationDate" column="application_date" />
+        <result property="projectBudget" column="project_budget" />
+        <result property="status" column="status" />
+        <result property="evaluationStatus" column="evaluation_status" />
+        <result property="reviewStatus" column="review_status" />
+        <result property="contractApplicationStatus" column="contract_application_status" />
+        <result property="contractReviewStatus" column="contract_review_status" />
+        <result property="contractRegistrationStatus" column="contract_registration_status" />
+        <result property="stage" column="stage" />
+        <result property="executionPlanStatus" column="execution_plan_status" />
+        <result property="resourceAllocationStatus" column="resource_allocation_status" />
+        <result property="launchReviewStatus" column="launch_review_status" />
+        <result property="description" column="description" />
+        <result property="expectedDeliveryDate" column="expected_delivery_date" />
+        <result property="createBy" column="create_by" />
+        <result property="createUserId" column="create_user_id" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUserId" column="update_user_id" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+        <result property="delFlag" column="del_flag" />
+        <!-- 一对多关系 -->
+        <collection property="requirementFiles" javaType="java.util.List" ofType="com.ruoyi.dev.domain.ProjectRequirementFile" />
+    </resultMap>
+
+    <sql id="selectProjectApplicationVo">
+        select id, project_name, project_type, project_manager, project_manager_id, project_unit, 
+               project_contact, applicant, applicant_id, application_date, project_budget, 
+               status, evaluation_status, review_status, contract_application_status, 
+               contract_review_status, contract_registration_status, stage, execution_plan_status, 
+               resource_allocation_status, launch_review_status, 
+               description, expected_delivery_date, create_by, create_user_id, create_time, 
+               update_by, update_user_id, update_time, remark, del_flag 
+        from project_application
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectApplicationResult">
+        <include refid="selectProjectApplicationVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectProjectApplicationById" parameterType="Long" resultMap="ProjectApplicationResult">
+        <include refid="selectProjectApplicationVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectProjectApplicationList" parameterType="com.ruoyi.dev.domain.ProjectApplication" resultMap="ProjectApplicationResult">
+        <include refid="selectProjectApplicationVo" />
+        where del_flag = '0'
+        <if test="app.projectName != null and app.projectName != ''">
+            AND project_name like concat('%', #{app.projectName}, '%')
+        </if>
+        <if test="app.projectType != null and app.projectType != ''">
+            AND project_type = #{app.projectType}
+        </if>
+        <if test="app.status != null and app.status != ''">
+            AND status = #{app.status}
+        </if>
+        <if test="app.reviewStatus != null and app.reviewStatus != ''">
+            AND review_status = #{app.reviewStatus}
+        </if>
+        <if test="app.projectManager != null and app.projectManager != ''">
+            AND project_manager like concat('%', #{app.projectManager}, '%')
+        </if>
+        <if test="app.applicant != null and app.applicant != ''">
+            AND applicant like concat('%', #{app.applicant}, '%')
+        </if>
+        <if test="app.contractApplicationStatus != null and app.contractApplicationStatus != ''">
+            AND contract_application_status = #{app.contractApplicationStatus}
+        </if>
+        <if test="app.contractReviewStatus != null and app.contractReviewStatus != ''">
+            AND contract_review_status = #{app.contractReviewStatus}
+        </if>
+        <if test="app.evaluationStatus != null and app.evaluationStatus != ''">
+            AND evaluation_status = #{app.evaluationStatus}
+        </if>
+        <if test="app.params != null and app.params.minStage != null">
+            AND stage >= #{app.params.minStage}
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectApplication" resultMap="ProjectApplicationResult">
+        <include refid="selectProjectApplicationVo" />
+        where del_flag = '0'
+        <if test="projectName != null and projectName != ''">
+            AND project_name like concat('%', #{projectName}, '%')
+        </if>
+        <if test="projectType != null and projectType != ''">
+            AND project_type = #{projectType}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="reviewStatus != null and reviewStatus != ''">
+            AND review_status = #{reviewStatus}
+        </if>
+        <if test="projectManager != null and projectManager != ''">
+            AND project_manager like concat('%', #{projectManager}, '%')
+        </if>
+        <if test="applicant != null and applicant != ''">
+            AND applicant like concat('%', #{applicant}, '%')
+        </if>
+        order by create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectApplication" useGeneratedKeys="true" keyProperty="id">
+        insert into project_application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectType != null and projectType != ''">project_type,</if>
+            <if test="projectManager != null and projectManager != ''">project_manager,</if>
+            <if test="projectManagerId != null and projectManagerId != ''">project_manager_id,</if>
+            <if test="projectUnit != null and projectUnit != ''">project_unit,</if>
+            <if test="projectContact != null and projectContact != ''">project_contact,</if>
+            <if test="applicant != null and applicant != ''">applicant,</if>
+            <if test="applicantId != null and applicantId != ''">applicant_id,</if>
+            <if test="applicationDate != null">application_date,</if>
+            <if test="projectBudget != null">project_budget,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">evaluation_status,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="contractApplicationStatus != null and contractApplicationStatus != ''">contract_application_status,</if>
+            <if test="contractReviewStatus != null and contractReviewStatus != ''">contract_review_status,</if>
+            <if test="contractRegistrationStatus != null and contractRegistrationStatus != ''">contract_registration_status,</if>
+            <if test="stage != null">stage,</if>
+            <if test="executionPlanStatus != null and executionPlanStatus != ''">execution_plan_status,</if>
+            <if test="resourceAllocationStatus != null and resourceAllocationStatus != ''">resource_allocation_status,</if>
+            <if test="launchReviewStatus != null and launchReviewStatus != ''">launch_review_status,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="expectedDeliveryDate != null">expected_delivery_date,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectType != null and projectType != ''">#{projectType},</if>
+            <if test="projectManager != null and projectManager != ''">#{projectManager},</if>
+            <if test="projectManagerId != null and projectManagerId != ''">#{projectManagerId},</if>
+            <if test="projectUnit != null and projectUnit != ''">#{projectUnit},</if>
+            <if test="projectContact != null and projectContact != ''">#{projectContact},</if>
+            <if test="applicant != null and applicant != ''">#{applicant},</if>
+            <if test="applicantId != null and applicantId != ''">#{applicantId},</if>
+            <if test="applicationDate != null">#{applicationDate},</if>
+            <if test="projectBudget != null">#{projectBudget},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">#{evaluationStatus},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="contractApplicationStatus != null and contractApplicationStatus != ''">#{contractApplicationStatus},</if>
+            <if test="contractReviewStatus != null and contractReviewStatus != ''">#{contractReviewStatus},</if>
+            <if test="contractRegistrationStatus != null and contractRegistrationStatus != ''">#{contractRegistrationStatus},</if>
+            <if test="stage != null">#{stage},</if>
+            <if test="executionPlanStatus != null and executionPlanStatus != ''">#{executionPlanStatus},</if>
+            <if test="resourceAllocationStatus != null and resourceAllocationStatus != ''">#{resourceAllocationStatus},</if>
+            <if test="launchReviewStatus != null and launchReviewStatus != ''">#{launchReviewStatus},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="expectedDeliveryDate != null">#{expectedDeliveryDate},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectApplication">
+        update project_application
+        <set>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="projectType != null and projectType != ''">project_type = #{projectType},</if>
+            <if test="projectManager != null and projectManager != ''">project_manager = #{projectManager},</if>
+            <if test="projectManagerId != null and projectManagerId != ''">project_manager_id = #{projectManagerId},</if>
+            <if test="projectUnit != null and projectUnit != ''">project_unit = #{projectUnit},</if>
+            <if test="projectContact != null and projectContact != ''">project_contact = #{projectContact},</if>
+            <if test="applicant != null and applicant != ''">applicant = #{applicant},</if>
+            <if test="applicantId != null and applicantId != ''">applicant_id = #{applicantId},</if>
+            <if test="applicationDate != null">application_date = #{applicationDate},</if>
+            <if test="projectBudget != null">project_budget = #{projectBudget},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">evaluation_status = #{evaluationStatus},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status = #{reviewStatus},</if>
+            <if test="contractApplicationStatus != null and contractApplicationStatus != ''">contract_application_status = #{contractApplicationStatus},</if>
+            <if test="contractReviewStatus != null and contractReviewStatus != ''">contract_review_status = #{contractReviewStatus},</if>
+            <if test="contractRegistrationStatus != null and contractRegistrationStatus != ''">contract_registration_status = #{contractRegistrationStatus},</if>
+            <if test="stage != null">stage = #{stage},</if>
+            <if test="executionPlanStatus != null and executionPlanStatus != ''">execution_plan_status = #{executionPlanStatus},</if>
+            <if test="resourceAllocationStatus != null and resourceAllocationStatus != ''">resource_allocation_status = #{resourceAllocationStatus},</if>
+            <if test="launchReviewStatus != null and launchReviewStatus != ''">launch_review_status = #{launchReviewStatus},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="expectedDeliveryDate != null">expected_delivery_date = #{expectedDeliveryDate},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        update project_application
+        set del_flag = '2'
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteByIds" parameterType="Long[]">
+        update project_application
+        set del_flag = '2'
+        where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

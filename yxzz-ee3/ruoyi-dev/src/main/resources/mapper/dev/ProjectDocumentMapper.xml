@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectDocumentMapper">
+    
+    <resultMap type="ProjectDocument" id="ProjectDocumentResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="category"    column="category"    />
+        <result property="version"    column="version"    />
+        <result property="description"    column="description"    />
+        <result property="tags"    column="tags"    />
+        <result property="downloadCount"    column="download_count"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="uploaderId"    column="uploader_id"    />
+        <result property="uploadTime"    column="upload_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectProjectDocumentVo">
+        select id, project_id, file_name, file_url, file_size, file_type, category, version, description, tags, download_count, view_count, uploader_id, upload_time, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark from project_documents
+    </sql>
+
+    <select id="selectProjectDocumentList" parameterType="ProjectDocument" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        <where>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileType != null  and fileType != ''"> and file_type = #{fileType}</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+            <if test="version != null  and version != ''"> and version = #{version}</if>
+            <if test="description != null  and description != ''"> and description like concat('%', #{description}, '%')</if>
+            <if test="tags != null  and tags != ''"> and tags like concat('%', #{tags}, '%')</if>
+            <if test="uploaderId != null "> and uploader_id = #{uploaderId}</if>
+            <if test="uploadTime != null "> and upload_time = #{uploadTime}</if>
+            and del_flag = '0'
+        </where>
+        order by upload_time desc
+    </select>
+    
+    <select id="selectProjectDocumentById" parameterType="Long" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+        
+    <insert id="insertProjectDocument" parameterType="ProjectDocument" useGeneratedKeys="true" keyProperty="id">
+        insert into project_documents
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="version != null">version,</if>
+            <if test="description != null">description,</if>
+            <if test="tags != null">tags,</if>
+            <if test="downloadCount != null">download_count,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="uploaderId != null">uploader_id,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="version != null">#{version},</if>
+            <if test="description != null">#{description},</if>
+            <if test="tags != null">#{tags},</if>
+            <if test="downloadCount != null">#{downloadCount},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="uploaderId != null">#{uploaderId},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectDocument" parameterType="ProjectDocument">
+        update project_documents
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="downloadCount != null">download_count = #{downloadCount},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="uploaderId != null">uploader_id = #{uploaderId},</if>
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectDocumentById" parameterType="Long">
+        update project_documents set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectDocumentByIds" parameterType="String">
+        update project_documents set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据项目ID查询文档列表 -->
+    <select id="selectDocumentsByProjectId" parameterType="Long" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <!-- 根据项目ID和分类查询文档列表 -->
+    <select id="selectDocumentsByProjectIdAndCategory" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and category = #{category} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <!-- 根据上传者ID查询文档列表 -->
+    <select id="selectDocumentsByUploaderId" parameterType="Long" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where uploader_id = #{uploaderId} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <!-- 根据文件名搜索文档 -->
+    <select id="selectDocumentsByFileName" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and file_name like concat('%', #{fileName}, '%') and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <!-- 更新文档下载次数 -->
+    <update id="updateDownloadCount" parameterType="Long">
+        update project_documents set download_count = download_count + 1 where id = #{id}
+    </update>
+
+    <!-- 更新文档查看次数 -->
+    <update id="updateViewCount" parameterType="Long">
+        update project_documents set view_count = view_count + 1 where id = #{id}
+    </update>
+
+    <!-- 统计项目文档数量 -->
+    <select id="countDocumentsByProjectId" parameterType="Long" resultType="int">
+        select count(*) from project_documents where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <!-- 根据项目ID删除所有文档 -->
+    <delete id="deleteByProjectId" parameterType="Long">
+        update project_documents set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+    <!-- 根据分类统计文档数量 -->
+    <select id="countDocumentsByCategory" resultType="int">
+        select count(*) from project_documents where project_id = #{projectId} and category = #{category} and del_flag = '0'
+    </select>
+
+    <!-- 查询热门文档（按下载次数排序） -->
+    <select id="selectPopularDocuments" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by download_count desc, view_count desc
+        limit #{limit}
+    </select>
+
+    <!-- 查询最新文档 -->
+    <select id="selectLatestDocuments" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by upload_time desc
+        limit #{limit}
+    </select>
+
+    <!-- 根据文件类型查询文档 -->
+    <select id="selectDocumentsByFileType" resultMap="ProjectDocumentResult">
+        <include refid="selectProjectDocumentVo"/>
+        where project_id = #{projectId} and file_type = #{fileType} and del_flag = '0'
+        order by upload_time desc
+    </select>
+
+    <!-- 统计项目文档总大小 -->
+    <select id="sumDocumentsSizeByProjectId" parameterType="Long" resultType="Long">
+        select IFNULL(sum(file_size), 0) from project_documents where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+</mapper>

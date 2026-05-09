@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  社区互动 Mapper XML
+  表：community_like/community_collect/community_follow
+  唯一约束：user_id + article_id / author_id
+-->
+<mapper namespace="com.ruoyi.dev.mapper.creation.CommunityInteractionMapper">
+
+    <!-- 点赞（幂等：避免唯一约束报错） -->
+    <insert id="insertLike">
+        INSERT IGNORE INTO community_like (article_id, user_id, create_time)
+        VALUES (#{articleId}, #{userId}, NOW())
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM community_like WHERE article_id = #{articleId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 收藏（幂等：避免唯一约束报错） -->
+    <insert id="insertCollect">
+        INSERT IGNORE INTO community_collect (article_id, user_id, create_time)
+        VALUES (#{articleId}, #{userId}, NOW())
+    </insert>
+
+    <delete id="deleteCollect">
+        DELETE FROM community_collect WHERE article_id = #{articleId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 关注作者 -->
+    <insert id="insertFollow">
+        INSERT IGNORE INTO community_follow (author_id, user_id, create_time)
+        VALUES (#{authorId}, #{userId}, NOW())
+    </insert>
+
+    <delete id="deleteFollow">
+        DELETE FROM community_follow WHERE author_id = #{authorId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 查询是否已关注作者（存在返回>0） -->
+    <select id="existsFollow" resultType="int">
+        SELECT COUNT(1)
+        FROM community_follow
+        WHERE author_id = #{authorId} AND user_id = #{userId}
+    </select>
+
+</mapper>

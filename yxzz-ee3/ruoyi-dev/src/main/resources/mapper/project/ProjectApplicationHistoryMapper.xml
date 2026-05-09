@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectApplicationHistoryMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectApplicationHistory" id="ProjectApplicationHistoryResult">
+        <id property="id" column="id"/>
+        <result property="originalApplicationId" column="original_application_id"/>
+        <result property="assessmentBatchNo" column="assessment_batch_no"/>
+        <result property="projectName" column="project_name"/>
+        <result property="projectType" column="project_type"/>
+        <result property="projectManager" column="project_manager"/>
+        <result property="projectManagerId" column="project_manager_id"/>
+        <result property="projectUnit" column="project_unit"/>
+        <result property="projectContact" column="project_contact"/>
+        <result property="applicant" column="applicant"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="applicationDate" column="application_date"/>
+        <result property="projectBudget" column="project_budget"/>
+        <result property="status" column="status"/>
+        <result property="evaluationStatus" column="evaluation_status"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="description" column="description"/>
+        <result property="expectedDeliveryDate" column="expected_delivery_date"/>
+        <result property="remark" column="remark"/>
+        <result property="assessmentUser" column="assessment_user"/>
+        <result property="assessmentUserId" column="assessment_user_id"/>
+        <result property="assessmentTime" column="assessment_time"/>
+        <result property="assessmentConclusion" column="assessment_conclusion"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    
+    <sql id="selectProjectApplicationHistoryVo">
+        select id, original_application_id, assessment_batch_no, project_name, project_type, project_manager, project_manager_id, 
+               project_unit, project_contact, applicant, applicant_id, application_date, project_budget, 
+               status, evaluation_status, review_status, description, expected_delivery_date, remark, 
+               assessment_user, assessment_user_id, assessment_time, assessment_conclusion, 
+               create_by, create_user_id, create_time
+        from project_application_history
+    </sql>
+    
+    <select id="selectProjectApplicationHistoryList" parameterType="com.ruoyi.dev.domain.ProjectApplicationHistory" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        <where>
+            <if test="originalApplicationId != null">
+                AND original_application_id = #{originalApplicationId}
+            </if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">
+                AND assessment_batch_no = #{assessmentBatchNo}
+            </if>
+            <if test="projectName != null and projectName != ''">
+                AND project_name like concat('%', #{projectName}, '%')
+            </if>
+            <if test="projectType != null and projectType != ''">
+                AND project_type = #{projectType}
+            </if>
+            <if test="projectManager != null and projectManager != ''">
+                AND project_manager like concat('%', #{projectManager}, '%')
+            </if>
+            <if test="projectUnit != null and projectUnit != ''">
+                AND project_unit like concat('%', #{projectUnit}, '%')
+            </if>
+            <if test="applicant != null and applicant != ''">
+                AND applicant like concat('%', #{applicant}, '%')
+            </if>
+            <if test="assessmentUser != null and assessmentUser != ''">
+                AND assessment_user like concat('%', #{assessmentUser}, '%')
+            </if>
+            <if test="params.beginApplicationDate != null and params.beginApplicationDate != ''">
+                AND date_format(application_date,'%y%m%d') &gt;= date_format(#{params.beginApplicationDate},'%y%m%d')
+            </if>
+            <if test="params.endApplicationDate != null and params.endApplicationDate != ''">
+                AND date_format(application_date,'%y%m%d') &lt;= date_format(#{params.endApplicationDate},'%y%m%d')
+            </if>
+            <if test="params.beginAssessmentTime != null and params.beginAssessmentTime != ''">
+                AND date_format(assessment_time,'%y%m%d') &gt;= date_format(#{params.beginAssessmentTime},'%y%m%d')
+            </if>
+            <if test="params.endAssessmentTime != null and params.endAssessmentTime != ''">
+                AND date_format(assessment_time,'%y%m%d') &lt;= date_format(#{params.endAssessmentTime},'%y%m%d')
+            </if>
+        </where>
+        order by assessment_time desc
+    </select>
+    
+    <select id="selectProjectApplicationHistoryById" parameterType="Long" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectProjectApplicationHistoryByBatchNo" parameterType="String" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        where assessment_batch_no = #{assessmentBatchNo}
+    </select>
+    
+    <select id="selectLatestHistoryByOriginalId" parameterType="Long" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        where original_application_id = #{originalApplicationId}
+        order by assessment_time desc
+        limit 1
+    </select>
+    
+    <insert id="insertProjectApplicationHistory" parameterType="com.ruoyi.dev.domain.ProjectApplicationHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into project_application_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="originalApplicationId != null">original_application_id,</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectType != null and projectType != ''">project_type,</if>
+            <if test="projectManager != null and projectManager != ''">project_manager,</if>
+            <if test="projectManagerId != null and projectManagerId != ''">project_manager_id,</if>
+            <if test="projectUnit != null and projectUnit != ''">project_unit,</if>
+            <if test="projectContact != null and projectContact != ''">project_contact,</if>
+            <if test="applicant != null and applicant != ''">applicant,</if>
+            <if test="applicantId != null and applicantId != ''">applicant_id,</if>
+            <if test="applicationDate != null">application_date,</if>
+            <if test="projectBudget != null">project_budget,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">evaluation_status,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="expectedDeliveryDate != null">expected_delivery_date,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user,</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id,</if>
+            <if test="assessmentTime != null">assessment_time,</if>
+            <if test="assessmentConclusion != null and assessmentConclusion != ''">assessment_conclusion,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="originalApplicationId != null">#{originalApplicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">#{assessmentBatchNo},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectType != null and projectType != ''">#{projectType},</if>
+            <if test="projectManager != null and projectManager != ''">#{projectManager},</if>
+            <if test="projectManagerId != null and projectManagerId != ''">#{projectManagerId},</if>
+            <if test="projectUnit != null and projectUnit != ''">#{projectUnit},</if>
+            <if test="projectContact != null and projectContact != ''">#{projectContact},</if>
+            <if test="applicant != null and applicant != ''">#{applicant},</if>
+            <if test="applicantId != null and applicantId != ''">#{applicantId},</if>
+            <if test="applicationDate != null">#{applicationDate},</if>
+            <if test="projectBudget != null">#{projectBudget},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">#{evaluationStatus},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="expectedDeliveryDate != null">#{expectedDeliveryDate},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">#{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">#{assessmentUserId},</if>
+            <if test="assessmentTime != null">#{assessmentTime},</if>
+            <if test="assessmentConclusion != null and assessmentConclusion != ''">#{assessmentConclusion},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.ProjectApplicationHistory" resultMap="ProjectApplicationHistoryResult">
+        <include refid="selectProjectApplicationHistoryVo"/>
+        <where>
+            <if test="originalApplicationId != null">
+                AND original_application_id = #{originalApplicationId}
+            </if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">
+                AND assessment_batch_no = #{assessmentBatchNo}
+            </if>
+            <if test="projectName != null and projectName != ''">
+                AND project_name like concat('%', #{projectName}, '%')
+            </if>
+            <if test="projectType != null and projectType != ''">
+                AND project_type = #{projectType}
+            </if>
+            <if test="projectManager != null and projectManager != ''">
+                AND project_manager like concat('%', #{projectManager}, '%')
+            </if>
+            <if test="projectUnit != null and projectUnit != ''">
+                AND project_unit like concat('%', #{projectUnit}, '%')
+            </if>
+            <if test="applicant != null and applicant != ''">
+                AND applicant like concat('%', #{applicant}, '%')
+            </if>
+        </where>
+        order by assessment_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectApplicationHistory" useGeneratedKeys="true" keyProperty="id">
+        insert into project_application_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="originalApplicationId != null">original_application_id,</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectType != null and projectType != ''">project_type,</if>
+            <if test="projectManager != null and projectManager != ''">project_manager,</if>
+            <if test="projectManagerId != null and projectManagerId != ''">project_manager_id,</if>
+            <if test="projectUnit != null and projectUnit != ''">project_unit,</if>
+            <if test="projectContact != null and projectContact != ''">project_contact,</if>
+            <if test="applicant != null and applicant != ''">applicant,</if>
+            <if test="applicantId != null and applicantId != ''">applicant_id,</if>
+            <if test="applicationDate != null">application_date,</if>
+            <if test="projectBudget != null">project_budget,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">evaluation_status,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="expectedDeliveryDate != null">expected_delivery_date,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user,</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id,</if>
+            <if test="assessmentTime != null">assessment_time,</if>
+            <if test="assessmentConclusion != null and assessmentConclusion != ''">assessment_conclusion,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="originalApplicationId != null">#{originalApplicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">#{assessmentBatchNo},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectType != null and projectType != ''">#{projectType},</if>
+            <if test="projectManager != null and projectManager != ''">#{projectManager},</if>
+            <if test="projectManagerId != null and projectManagerId != ''">#{projectManagerId},</if>
+            <if test="projectUnit != null and projectUnit != ''">#{projectUnit},</if>
+            <if test="projectContact != null and projectContact != ''">#{projectContact},</if>
+            <if test="applicant != null and applicant != ''">#{applicant},</if>
+            <if test="applicantId != null and applicantId != ''">#{applicantId},</if>
+            <if test="applicationDate != null">#{applicationDate},</if>
+            <if test="projectBudget != null">#{projectBudget},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">#{evaluationStatus},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="expectedDeliveryDate != null">#{expectedDeliveryDate},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">#{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">#{assessmentUserId},</if>
+            <if test="assessmentTime != null">#{assessmentTime},</if>
+            <if test="assessmentConclusion != null and assessmentConclusion != ''">#{assessmentConclusion},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectApplicationHistory">
+        update project_application_history
+        <set>
+            <if test="originalApplicationId != null">original_application_id = #{originalApplicationId},</if>
+            <if test="assessmentBatchNo != null and assessmentBatchNo != ''">assessment_batch_no = #{assessmentBatchNo},</if>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="projectType != null and projectType != ''">project_type = #{projectType},</if>
+            <if test="projectManager != null and projectManager != ''">project_manager = #{projectManager},</if>
+            <if test="projectManagerId != null and projectManagerId != ''">project_manager_id = #{projectManagerId},</if>
+            <if test="projectUnit != null and projectUnit != ''">project_unit = #{projectUnit},</if>
+            <if test="projectContact != null and projectContact != ''">project_contact = #{projectContact},</if>
+            <if test="applicant != null and applicant != ''">applicant = #{applicant},</if>
+            <if test="applicantId != null and applicantId != ''">applicant_id = #{applicantId},</if>
+            <if test="applicationDate != null">application_date = #{applicationDate},</if>
+            <if test="projectBudget != null">project_budget = #{projectBudget},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="evaluationStatus != null and evaluationStatus != ''">evaluation_status = #{evaluationStatus},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status = #{reviewStatus},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="expectedDeliveryDate != null">expected_delivery_date = #{expectedDeliveryDate},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="assessmentUser != null and assessmentUser != ''">assessment_user = #{assessmentUser},</if>
+            <if test="assessmentUserId != null and assessmentUserId != ''">assessment_user_id = #{assessmentUserId},</if>
+            <if test="assessmentTime != null">assessment_time = #{assessmentTime},</if>
+            <if test="assessmentConclusion != null and assessmentConclusion != ''">assessment_conclusion = #{assessmentConclusion},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_application_history where id = #{id}
+    </delete>
+</mapper>

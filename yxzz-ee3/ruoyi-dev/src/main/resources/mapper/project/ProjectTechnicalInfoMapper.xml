@@ -1,0 +1,78 @@
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectTechnicalInfoMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectTechnicalInfo" id="ProjectTechnicalInfoResult">
+        <id property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="requirements" column="requirements"/>
+        <result property="standards" column="standards"/>
+        <result property="acceptanceCriteria" column="acceptance_criteria"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUserId" column="update_user_id"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    
+    <sql id="selectProjectTechnicalInfoVo">
+        select id, application_id, requirements, standards, acceptance_criteria, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark, del_flag from project_technical_info
+    </sql>
+    
+    <select id="selectProjectTechnicalInfoById" parameterType="Long" resultMap="ProjectTechnicalInfoResult">
+        <include refid="selectProjectTechnicalInfoVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+    
+    <select id="selectProjectTechnicalInfoByApplicationId" parameterType="Long" resultMap="ProjectTechnicalInfoResult">
+        <include refid="selectProjectTechnicalInfoVo"/>
+        where application_id = #{applicationId} and del_flag = '0'
+    </select>
+    
+    <select id="selectProjectTechnicalInfoList" parameterType="com.ruoyi.dev.domain.ProjectTechnicalInfo" resultMap="ProjectTechnicalInfoResult">
+        <include refid="selectProjectTechnicalInfoVo"/>
+        <where>
+            <if test="applicationId != null">and application_id = #{applicationId}</if>
+            <if test="requirements != null and requirements != ''">and requirements like concat('%', #{requirements}, '%')</if>
+            <if test="standards != null and standards != ''">and standards like concat('%', #{standards}, '%')</if>
+            <if test="acceptanceCriteria != null and acceptanceCriteria != ''">and acceptance_criteria like concat('%', #{acceptanceCriteria}, '%')</if>
+            and del_flag = '0'
+        </where>
+    </select>
+    
+    <insert id="insertProjectTechnicalInfo" parameterType="com.ruoyi.dev.domain.ProjectTechnicalInfo">
+        insert into project_technical_info (application_id, requirements, standards, acceptance_criteria, create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark, del_flag)
+        values (#{applicationId}, #{requirements}, #{standards}, #{acceptanceCriteria}, #{createBy}, #{createUserId}, #{createTime}, #{updateBy}, #{updateUserId}, #{updateTime}, #{remark}, #{delFlag})
+    </insert>
+    
+    <update id="updateProjectTechnicalInfo" parameterType="com.ruoyi.dev.domain.ProjectTechnicalInfo">
+        update project_technical_info
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="requirements != null">requirements = #{requirements},</if>
+            <if test="standards != null">standards = #{standards},</if>
+            <if test="acceptanceCriteria != null">acceptance_criteria = #{acceptanceCriteria},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag}</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteProjectTechnicalInfoById" parameterType="Long">
+        update project_technical_info set del_flag = '2' where id = #{id}
+    </delete>
+    
+    <delete id="deleteProjectTechnicalInfoByIds" parameterType="Long[]">
+        update project_technical_info set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

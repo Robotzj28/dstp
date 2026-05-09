@@ -1,0 +1,9 @@
+# 忽略 IDEA 配置
+.idea/
+
+# 忽略 Maven 编译产物
+target/
+*/target/
+
+# 保险，把所有 .class 也忽略
+*.class

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserLoginDeviceMapper">
+    
+    <resultMap type="UserLoginDevice" id="UserLoginDeviceResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="deviceType"    column="device_type"    />
+        <result property="browserInfo"    column="browser_info"    />
+        <result property="osInfo"    column="os_info"    />
+        <result property="ipAddress"    column="ip_address"    />
+        <result property="location"    column="location"    />
+        <result property="isCurrent"    column="is_current"    />
+        <result property="lastActiveTime"    column="last_active_time"    />
+        <result property="loginTime"    column="login_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUserLoginDeviceVo">
+        select id, user_id, device_id, device_name, device_type, browser_info, os_info, ip_address, location, is_current, last_active_time, login_time, create_time, update_time from user_login_devices
+    </sql>
+
+    <select id="selectUserLoginDeviceById" parameterType="Long" resultMap="UserLoginDeviceResult">
+        <include refid="selectUserLoginDeviceVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectUserLoginDeviceList" parameterType="Long" resultMap="UserLoginDeviceResult">
+        <include refid="selectUserLoginDeviceVo"/>
+        where user_id = #{userId}
+        order by is_current desc, last_active_time desc
+    </select>
+
+    <select id="selectByUserIdAndDeviceId" resultMap="UserLoginDeviceResult">
+        <include refid="selectUserLoginDeviceVo"/>
+        where user_id = #{userId} and device_id = #{deviceId}
+    </select>
+
+    <insert id="insertUserLoginDevice" parameterType="UserLoginDevice" useGeneratedKeys="true" keyProperty="id">
+        insert into user_login_devices
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="deviceType != null">device_type,</if>
+            <if test="browserInfo != null">browser_info,</if>
+            <if test="osInfo != null">os_info,</if>
+            <if test="ipAddress != null">ip_address,</if>
+            <if test="location != null">location,</if>
+            <if test="isCurrent != null">is_current,</if>
+            <if test="lastActiveTime != null">last_active_time,</if>
+            <if test="loginTime != null">login_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="deviceType != null">#{deviceType},</if>
+            <if test="browserInfo != null">#{browserInfo},</if>
+            <if test="osInfo != null">#{osInfo},</if>
+            <if test="ipAddress != null">#{ipAddress},</if>
+            <if test="location != null">#{location},</if>
+            <if test="isCurrent != null">#{isCurrent},</if>
+            <if test="lastActiveTime != null">#{lastActiveTime},</if>
+            <if test="loginTime != null">#{loginTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUserLoginDevice" parameterType="UserLoginDevice">
+        update user_login_devices
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="deviceType != null">device_type = #{deviceType},</if>
+            <if test="browserInfo != null">browser_info = #{browserInfo},</if>
+            <if test="osInfo != null">os_info = #{osInfo},</if>
+            <if test="ipAddress != null">ip_address = #{ipAddress},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent},</if>
+            <if test="lastActiveTime != null">last_active_time = #{lastActiveTime},</if>
+            <if test="loginTime != null">login_time = #{loginTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserLoginDeviceById" parameterType="Long">
+        delete from user_login_devices where id = #{id}
+    </delete>
+
+    <delete id="deleteUserLoginDeviceByIds" parameterType="String">
+        delete from user_login_devices where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOtherDevices" parameterType="Long">
+        delete from user_login_devices 
+        where user_id = #{userId} and (is_current = 0 or is_current is null)
+    </delete>
+
+    <update id="updateLastActiveTime">
+        update user_login_devices 
+        set last_active_time = now(), update_time = now()
+        where user_id = #{userId} and device_id = #{deviceId}
+    </update>
+
+    <update id="setCurrentDevice">
+        update user_login_devices 
+        set is_current = case when device_id = #{deviceId} then 1 else 0 end,
+            update_time = now()
+        where user_id = #{userId}
+    </update>
+
+    <update id="clearCurrentDevice" parameterType="Long">
+        update user_login_devices 
+        set is_current = 0, update_time = now()
+        where user_id = #{userId}
+    </update>
+
+</mapper>

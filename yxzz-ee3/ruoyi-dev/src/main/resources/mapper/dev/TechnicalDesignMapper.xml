@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TechnicalDesignMapper">
+    
+    <resultMap type="TechnicalDesign" id="TechnicalDesignResult">
+        <result property="id"               column="id" />
+        <result property="projectId"        column="project_id" />
+        <result property="functionListId"   column="function_list_id" />
+        <result property="type"             column="type" />
+        <result property="designName"       column="design_name" />
+        <result property="designType"       column="design_type" />
+        <result property="fileName"         column="file_name" />
+        <result property="fileSize"         column="file_size" />
+        <result property="fileUrl"          column="file_url" />
+        <result property="jsonData"         column="json_data" />
+        <result property="createBy"         column="create_by" />
+        <result property="createTime"       column="create_time" />
+        <result property="updateBy"         column="update_by" />
+        <result property="updateTime"       column="update_time" />
+        <result property="remark"           column="remark" />
+        <result property="delFlag"          column="del_flag" />
+    </resultMap>
+
+    <sql id="selectTechnicalDesignVo">
+        select id, project_id, function_list_id, type, design_name, design_type, file_name, file_size, file_url, json_data, 
+               create_by, create_time, update_by, update_time, remark, del_flag 
+        from technical_designs
+    </sql>
+
+    <select id="selectTechnicalDesignList" parameterType="TechnicalDesign" resultMap="TechnicalDesignResult">
+        <include refid="selectTechnicalDesignVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null">and project_id = #{projectId}</if>
+            <if test="functionListId != null">and function_list_id = #{functionListId}</if>
+            <if test="type != null">and type = #{type}</if>
+            <if test="designName != null and designName != ''">and design_name like concat('%', #{designName}, '%')</if>
+            <if test="designType != null and designType != ''">and design_type = #{designType}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectTechnicalDesignById" parameterType="Long" resultMap="TechnicalDesignResult">
+        <include refid="selectTechnicalDesignVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectTechnicalDesignByAuth" resultMap="TechnicalDesignResult">
+        <include refid="selectTechnicalDesignVo"/>
+        <where>
+            del_flag = '0'
+            and project_id = #{projectId}
+            and function_list_id = #{functionListId}
+            and type = #{type}
+        </where>
+    </select>
+
+    <select id="selectTechnicalDesignListWithParams" parameterType="map" resultMap="TechnicalDesignResult">
+        <include refid="selectTechnicalDesignVo"/>
+        <where>
+            del_flag = '0'
+            <if test="type != null">and type = #{type}</if>
+            <if test="projectId != null">
+                and project_id = #{projectId}
+            </if>
+            <if test="functionListId != null">
+                and function_list_id = #{functionListId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (design_name like concat('%', #{keyword}, '%') 
+                     or design_type like concat('%', #{keyword}, '%')
+                     or remark like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="validateFunctionListProjectRelation" resultType="int">
+        select count(*) from function_lists 
+        where id = #{functionListId} 
+          and project_id = #{projectId} 
+          and del_flag = '0'
+    </select>
+        
+    <insert id="insertTechnicalDesign" parameterType="TechnicalDesign" useGeneratedKeys="true" keyProperty="id">
+        insert into technical_designs
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="functionListId != null">function_list_id,</if>
+            <if test="type != null">type,</if>
+            <if test="designName != null and designName != ''">design_name,</if>
+            <if test="designType != null and designType != ''">design_type,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileUrl != null">file_url,</if>
+            <if test="jsonData != null">json_data,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="functionListId != null">#{functionListId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="designName != null and designName != ''">#{designName},</if>
+            <if test="designType != null and designType != ''">#{designType},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileUrl != null">#{fileUrl},</if>
+            <if test="jsonData != null">#{jsonData},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTechnicalDesign" parameterType="TechnicalDesign">
+        update technical_designs
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="functionListId != null">function_list_id = #{functionListId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="designName != null and designName != ''">design_name = #{designName},</if>
+            <if test="designType != null and designType != ''">design_type = #{designType},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="jsonData != null">json_data = #{jsonData},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteTechnicalDesignById" parameterType="Long">
+        update technical_designs set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteTechnicalDesignByIds" parameterType="String">
+        update technical_designs set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteTechnicalDesignByProjectAndFunction">
+        update technical_designs 
+        set del_flag = '2', update_by = #{updateBy}, update_time = #{updateTime}
+        where project_id = #{projectId} 
+          and function_list_id = #{functionListId} 
+          and del_flag = '0'
+    </update>
+
+    <update id="updateTechnicalDesignByProjectAndFunction" parameterType="map">
+        update technical_designs
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="newDesignName != null and newDesignName != ''">design_name = #{newDesignName},</if>
+            <if test="designType != null and designType != ''">design_type = #{designType},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="jsonData != null">json_data = #{jsonData},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where project_id = #{projectId} 
+          and function_list_id = #{functionListId}
+          <if test="designName != null and designName != ''">and design_name = #{designName}</if>
+          and del_flag = '0'
+    </update>
+</mapper>

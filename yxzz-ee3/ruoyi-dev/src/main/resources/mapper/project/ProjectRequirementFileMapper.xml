@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectRequirementFileMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectRequirementFile" id="ProjectRequirementFileResult">
+        <id property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="fileId" column="file_id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileType" column="file_type"/>
+        <result property="uploadUserId" column="upload_user_id"/>
+        <result property="uploadBy" column="upload_by"/>
+        <result property="uploadTime" column="upload_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUserId" column="update_user_id"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectRequirementFilesByApplicationId" parameterType="Long" resultMap="ProjectRequirementFileResult">
+        SELECT * FROM project_requirement_file
+        WHERE application_id = #{applicationId}
+        ORDER BY id ASC
+    </select>
+
+    <insert id="batchInsertRequirementFiles" parameterType="java.util.List">
+        INSERT INTO project_requirement_file (
+            application_id, file_id, file_name, file_url, file_size, 
+            file_type, upload_user_id, upload_by, upload_time, 
+            create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark
+        ) VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.applicationId}, #{item.fileId}, #{item.fileName}, #{item.fileUrl}, #{item.fileSize}, 
+            #{item.fileType}, #{item.uploadUserId}, #{item.uploadBy}, #{item.uploadTime}, 
+            #{item.createBy}, #{item.createUserId}, #{item.createTime}, #{item.updateBy}, #{item.updateUserId}, #{item.updateTime}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteRequirementFilesByApplicationId" parameterType="Long">
+        DELETE FROM project_requirement_file
+        WHERE application_id = #{applicationId}
+    </delete>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectRequirementFileResult">
+        SELECT * FROM project_requirement_file
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectRequirementFile">
+        INSERT INTO project_requirement_file (
+            application_id, file_id, file_name, file_url, file_size, 
+            file_type, upload_user_id, upload_by, upload_time, 
+            create_by, create_user_id, create_time, update_by, update_user_id, update_time, remark
+        ) VALUES (
+            #{applicationId}, #{fileId}, #{fileName}, #{fileUrl}, #{fileSize}, 
+            #{fileType}, #{uploadUserId}, #{uploadBy}, #{uploadTime}, 
+            #{createBy}, #{createUserId}, #{createTime}, #{updateBy}, #{updateUserId}, #{updateTime}, #{remark}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectRequirementFile">
+        UPDATE project_requirement_file
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="fileId != null">file_id = #{fileId},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="uploadUserId != null">upload_user_id = #{uploadUserId},</if>
+            <if test="uploadBy != null">upload_by = #{uploadBy},</if>
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark}</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM project_requirement_file
+        WHERE id = #{id}
+    </delete>
+</mapper>

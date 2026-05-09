@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectReviewItemParticipantMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectReviewItemParticipant" id="ProjectReviewItemParticipantResult">
+        <result property="id" column="id"/>
+        <result property="reviewItemId" column="review_item_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="position" column="position"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    
+    <sql id="selectProjectReviewItemParticipantVo">
+        select id, review_item_id, user_id, user_name, position, create_time, update_time 
+        from project_review_item_participant
+    </sql>
+    
+    <insert id="batchInsertProjectReviewItemParticipant" parameterType="java.util.List">
+        insert into project_review_item_participant(review_item_id, user_id, user_name, position, create_time, update_time)
+        values
+        <foreach collection="list" item="participant" separator=",">
+            (#{participant.reviewItemId}, #{participant.userId}, #{participant.userName}, #{participant.position}, #{participant.createTime}, #{participant.updateTime})
+        </foreach>
+    </insert>
+    
+    <delete id="deleteProjectReviewItemParticipantByReviewItemId" parameterType="Long">
+        delete from project_review_item_participant where review_item_id = #{reviewItemId}
+    </delete>
+    
+    <select id="selectProjectReviewItemParticipantByReviewItemId" parameterType="Long" resultMap="ProjectReviewItemParticipantResult">
+        <include refid="selectProjectReviewItemParticipantVo"/>
+        where review_item_id = #{reviewItemId}
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="ProjectReviewItemParticipantResult">
+        <include refid="selectProjectReviewItemParticipantVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectReviewItemParticipant">
+        insert into project_review_item_participant(review_item_id, user_id, user_name, position, create_time, update_time)
+        values(#{reviewItemId}, #{userId}, #{userName}, #{position}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.ProjectReviewItemParticipant">
+        update project_review_item_participant
+        <set>
+            <if test="reviewItemId != null">review_item_id = #{reviewItemId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime}</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from project_review_item_participant where id = #{id}
+    </delete>
+</mapper>

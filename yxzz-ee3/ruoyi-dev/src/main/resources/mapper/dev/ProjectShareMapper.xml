@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectShareMapper">
+    
+    <resultMap type="ProjectShare" id="ProjectShareResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="shareMessage"    column="share_message"    />
+        <result property="shareToken"    column="share_token"    />
+        <result property="sharerUserId"    column="sharer_user_id"    />
+        <result property="sharerUserName"    column="sharer_user_name"    />
+        <result property="permission"    column="permission"    />
+        <result property="shareType"    column="share_type"    />
+        <result property="shareUrl"    column="share_url"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="isAccept"    column="is_accept"    />
+        <result property="acceptTime"    column="accept_time"    />
+        <result property="recipientPhone"    column="recipient_phone"    />
+        <result property="recipientUserId"    column="recipient_user_id"    />
+        <result property="recipientName"    column="recipient_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 带项目信息的结果映射 -->
+    <resultMap type="ProjectShare" id="ProjectShareWithProjectResult" extends="ProjectShareResult">
+        <association property="project" javaType="Project">
+            <result property="id" column="p_id"/>
+            <result property="name" column="p_name"/>
+            <result property="appName" column="p_app_name"/>
+            <result property="appType" column="p_app_type"/>
+            <result property="description" column="p_description"/>
+            <result property="icon" column="p_icon"/>
+            <result property="status" column="p_status"/>
+        </association>
+    </resultMap>
+
+    <sql id="selectProjectShareVo">
+        select id, project_id, share_message, share_token, sharer_user_id, sharer_user_name, 
+               permission, share_type, share_url, create_user_id, update_user_id, del_flag, 
+               is_accept, accept_time, recipient_phone, recipient_user_id, recipient_name,
+               create_by, create_time, update_by, update_time 
+        from project_shares
+    </sql>
+
+    <sql id="selectProjectShareWithProjectVo">
+        select ps.id, ps.project_id, ps.share_message, ps.share_token, ps.sharer_user_id, 
+               ps.sharer_user_name, ps.permission, ps.share_type, ps.share_url, 
+               ps.create_user_id, ps.update_user_id, ps.del_flag, ps.is_accept, ps.accept_time,
+               ps.recipient_phone, ps.recipient_user_id, ps.recipient_name,
+               ps.create_by, ps.create_time, ps.update_by, ps.update_time,
+               p.id as p_id, p.name as p_name, p.app_name as p_app_name, p.app_type as p_app_type,
+               p.description as p_description, p.icon as p_icon, p.status as p_status
+        from project_shares ps
+        left join projects p on ps.project_id = p.id
+    </sql>
+
+    <select id="selectProjectShareList" parameterType="ProjectShare" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        <where>  
+            ps.del_flag = '0'
+            <if test="projectId != null "> and ps.project_id = #{projectId}</if>
+            <if test="shareToken != null  and shareToken != ''"> and ps.share_token = #{shareToken}</if>
+            <if test="shareMessage != null  and shareMessage != ''"> and ps.share_message like concat('%', #{shareMessage}, '%')</if>
+            <if test="sharerUserId != null"> and ps.sharer_user_id = #{sharerUserId}</if>
+            <if test="sharerUserName != null  and sharerUserName != ''"> and ps.sharer_user_name like concat('%', #{sharerUserName}, '%')</if>
+            <if test="permission != null  and permission != ''"> and ps.permission = #{permission}</if>
+            <if test="shareType != null  and shareType != ''"> and ps.share_type = #{shareType}</if>
+            <if test="isAccept != null  and isAccept != ''"> and ps.is_accept = #{isAccept}</if>
+            <if test="recipientPhone != null  and recipientPhone != ''"> and ps.recipient_phone like concat('%', #{recipientPhone}, '%')</if>
+            <if test="recipientUserId != null"> and ps.recipient_user_id = #{recipientUserId}</if>
+            <if test="recipientName != null  and recipientName != ''"> and ps.recipient_name like concat('%', #{recipientName}, '%')</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != ''"><!-- 开始时间检索 -->
+                AND date_format(ps.create_time,'%y%m%d') &gt;= date_format(#{params.beginCreateTime},'%y%m%d')
+            </if>
+            <if test="params.endCreateTime != null and params.endCreateTime != ''"><!-- 结束时间检索 -->
+                AND date_format(ps.create_time,'%y%m%d') &lt;= date_format(#{params.endCreateTime},'%y%m%d')
+            </if>
+            <if test="params.beginAcceptTime != null and params.beginAcceptTime != ''"><!-- 开始接受时间检索 -->
+                AND date_format(ps.accept_time,'%y%m%d') &gt;= date_format(#{params.beginAcceptTime},'%y%m%d')
+            </if>
+            <if test="params.endAcceptTime != null and params.endAcceptTime != ''"><!-- 结束接受时间检索 -->
+                AND date_format(ps.accept_time,'%y%m%d') &lt;= date_format(#{params.endAcceptTime},'%y%m%d')
+            </if>
+        </where>
+        order by ps.create_time desc
+    </select>
+    
+    <select id="selectProjectShareById" parameterType="Long" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.id = #{id} and ps.del_flag = '0'
+    </select>
+
+    <select id="selectProjectShareByShareToken" parameterType="String" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.share_token = #{shareToken} and ps.del_flag = '0'
+    </select>
+
+    <select id="selectProjectShareByProjectId" parameterType="Long" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.project_id = #{projectId} and ps.del_flag = '0'
+        order by ps.create_time desc
+    </select>
+
+    <select id="selectProjectShareByProjectIdAndPhone" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.project_id = #{projectId}
+          and ps.recipient_phone = #{recipientPhone}
+          and ps.del_flag = '0'
+        order by ps.create_time desc
+        limit 1
+    </select>
+
+    <select id="selectProjectShareByProjectIdAndUserId" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.project_id = #{projectId}
+          and ps.recipient_user_id = #{recipientUserId}
+          and ps.del_flag = '0'
+        order by ps.create_time desc
+        limit 1
+    </select>
+
+    <select id="selectProjectShareListByProjectId" parameterType="Long" resultMap="ProjectShareResult">
+        <include refid="selectProjectShareVo"/>
+        where project_id = #{projectId} and del_flag = '0' and is_accept = 1
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectShareListBySharerUserId" parameterType="Long" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.sharer_user_id = #{sharerUserId} and ps.del_flag = '0'
+        order by ps.create_time desc
+    </select>
+
+    <select id="selectProjectShareListByRecipientUserId" parameterType="Long" resultMap="ProjectShareWithProjectResult">
+        <include refid="selectProjectShareWithProjectVo"/>
+        where ps.recipient_user_id = #{recipientUserId} and ps.del_flag = '0'
+        order by ps.create_time desc
+    </select>
+
+    <select id="checkShareTokenExists" parameterType="String" resultType="int">
+        select count(1) from project_shares where share_token = #{shareToken} and del_flag = '0'
+    </select>
+
+    <select id="countProjectSharesByProjectId" parameterType="Long" resultType="int">
+        select count(1) from project_shares where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="countProjectSharesBySharerUserId" parameterType="Long" resultType="int">
+        select count(1) from project_shares where sharer_user_id = #{sharerUserId} and del_flag = '0'
+    </select>
+
+    <select id="countAcceptedSharesByRecipientUserId" parameterType="Long" resultType="int">
+        select count(1) from project_shares 
+        where recipient_user_id = #{recipientUserId} and is_accept = '1' and del_flag = '0'
+    </select>
+        
+    <insert id="insertProjectShare" parameterType="ProjectShare" useGeneratedKeys="true" keyProperty="id">
+        insert into project_shares
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="shareMessage != null">share_message,</if>
+            <if test="shareToken != null">share_token,</if>
+            <if test="sharerUserId != null">sharer_user_id,</if>
+            <if test="sharerUserName != null">sharer_user_name,</if>
+            <if test="permission != null">permission,</if>
+            <if test="shareType != null">share_type,</if>
+            <if test="shareUrl != null">share_url,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="isAccept != null">is_accept,</if>
+            <if test="acceptTime != null">accept_time,</if>
+            <if test="recipientPhone != null">recipient_phone,</if>
+            <if test="recipientUserId != null">recipient_user_id,</if>
+            <if test="recipientName != null">recipient_name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="shareMessage != null">#{shareMessage},</if>
+            <if test="shareToken != null">#{shareToken},</if>
+            <if test="sharerUserId != null">#{sharerUserId},</if>
+            <if test="sharerUserName != null">#{sharerUserName},</if>
+            <if test="permission != null">#{permission},</if>
+            <if test="shareType != null">#{shareType},</if>
+            <if test="shareUrl != null">#{shareUrl},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="isAccept != null">#{isAccept},</if>
+            <if test="acceptTime != null">#{acceptTime},</if>
+            <if test="recipientPhone != null">#{recipientPhone},</if>
+            <if test="recipientUserId != null">#{recipientUserId},</if>
+            <if test="recipientName != null">#{recipientName},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectShare" parameterType="ProjectShare">
+        update project_shares
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="shareMessage != null">share_message = #{shareMessage},</if>
+            <if test="shareToken != null">share_token = #{shareToken},</if>
+            <if test="sharerUserId != null">sharer_user_id = #{sharerUserId},</if>
+            <if test="sharerUserName != null">sharer_user_name = #{sharerUserName},</if>
+            <if test="permission != null">permission = #{permission},</if>
+            <if test="shareType != null">share_type = #{shareType},</if>
+            <if test="shareUrl != null">share_url = #{shareUrl},</if>
+            <if test="createUserId != null">create_user_id = #{createUserId},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="isAccept != null">is_accept = #{isAccept},</if>
+            <if test="acceptTime != null">accept_time = #{acceptTime},</if>
+            <if test="recipientPhone != null">recipient_phone = #{recipientPhone},</if>
+            <if test="recipientUserId != null">recipient_user_id = #{recipientUserId},</if>
+            <if test="recipientName != null">recipient_name = #{recipientName},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="acceptProjectShare">
+        update project_shares set 
+            is_accept = '1',
+            accept_time = #{acceptTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectShareById" parameterType="Long">
+        update project_shares set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectShareByIds" parameterType="String">
+        update project_shares set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteProjectShareByProjectId" parameterType="Long">
+        update project_shares set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+</mapper> 

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectStatisticsMapper">
+    
+    <resultMap type="ProjectStatistics" id="ProjectStatisticsResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="memberCount"    column="member_count"    />
+        <result property="documentCount"    column="document_count"    />
+        <result property="shareCount"    column="share_count"    />
+        <result property="followCount"    column="follow_count"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="lastActivityTime"    column="last_activity_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectProjectStatisticsVo">
+        select id, project_id, member_count, document_count, share_count, follow_count, view_count, last_activity_time, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time from project_statistics
+    </sql>
+
+    <select id="selectProjectStatisticsList" parameterType="ProjectStatistics" resultMap="ProjectStatisticsResult">
+        <include refid="selectProjectStatisticsVo"/>
+        <where>  
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="memberCount != null "> and member_count = #{memberCount}</if>
+            <if test="documentCount != null "> and document_count = #{documentCount}</if>
+            <if test="shareCount != null "> and share_count = #{shareCount}</if>
+            <if test="followCount != null "> and follow_count = #{followCount}</if>
+            <if test="viewCount != null "> and view_count = #{viewCount}</if>
+            <if test="lastActivityTime != null "> and last_activity_time = #{lastActivityTime}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+    
+    <select id="selectProjectStatisticsById" parameterType="Long" resultMap="ProjectStatisticsResult">
+        <include refid="selectProjectStatisticsVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectStatisticsByProjectId" parameterType="Long" resultMap="ProjectStatisticsResult">
+        <include refid="selectProjectStatisticsVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        limit 1
+    </select>
+
+    <insert id="insertProjectStatistics" parameterType="ProjectStatistics" useGeneratedKeys="true" keyProperty="id">
+        insert into project_statistics
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="memberCount != null">member_count,</if>
+            <if test="documentCount != null">document_count,</if>
+            <if test="shareCount != null">share_count,</if>
+            <if test="followCount != null">follow_count,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="lastActivityTime != null">last_activity_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="memberCount != null">#{memberCount},</if>
+            <if test="documentCount != null">#{documentCount},</if>
+            <if test="shareCount != null">#{shareCount},</if>
+            <if test="followCount != null">#{followCount},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="lastActivityTime != null">#{lastActivityTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectStatistics" parameterType="ProjectStatistics">
+        update project_statistics
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="memberCount != null">member_count = #{memberCount},</if>
+            <if test="documentCount != null">document_count = #{documentCount},</if>
+            <if test="shareCount != null">share_count = #{shareCount},</if>
+            <if test="followCount != null">follow_count = #{followCount},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="lastActivityTime != null">last_activity_time = #{lastActivityTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- 增加成员数量 -->
+    <update id="incrementMemberCount" parameterType="Long">
+        update project_statistics 
+        set member_count = member_count + 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 减少成员数量 -->
+    <update id="decrementMemberCount" parameterType="Long">
+        update project_statistics 
+        set member_count = member_count - 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId} and member_count > 0
+    </update>
+
+    <!-- 增加文档数量 -->
+    <update id="incrementDocumentCount" parameterType="Long">
+        update project_statistics 
+        set document_count = document_count + 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 减少文档数量 -->
+    <update id="decrementDocumentCount" parameterType="Long">
+        update project_statistics 
+        set document_count = document_count - 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId} and document_count > 0
+    </update>
+
+    <!-- 增加分享次数 -->
+    <update id="incrementShareCount" parameterType="Long">
+        update project_statistics 
+        set share_count = share_count + 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 减少分享次数 -->
+    <update id="decrementShareCount" parameterType="Long">
+        update project_statistics 
+        set share_count = share_count - 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId} and share_count > 0
+    </update>
+
+    <!-- 增加关注次数 -->
+    <update id="incrementFollowCount" parameterType="Long">
+        update project_statistics 
+        set follow_count = follow_count + 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 减少关注次数 -->
+    <update id="decrementFollowCount" parameterType="Long">
+        update project_statistics 
+        set follow_count = follow_count - 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId} and follow_count > 0
+    </update>
+
+    <!-- 增加查看次数 -->
+    <update id="incrementViewCount" parameterType="Long">
+        update project_statistics 
+        set view_count = view_count + 1, 
+            last_activity_time = now(), 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 更新最后活动时间 -->
+    <update id="updateLastActivityTime">
+        update project_statistics 
+        set last_activity_time = #{activityTime}, 
+            update_time = now()
+        where project_id = #{projectId}
+    </update>
+
+    <!-- 同步统计数据 -->
+    <update id="syncStatistics" parameterType="Long">
+        update project_statistics ps
+        set 
+            member_count = (
+                select count(*) from project_members pm 
+                where pm.project_id = ps.project_id and pm.del_flag = '0'
+            ),
+            document_count = (
+                select count(*) from project_documents pd 
+                where pd.project_id = ps.project_id and pd.del_flag = '0'
+            ),
+            share_count = (
+                select count(*) from project_shares psh 
+                where psh.project_id = ps.project_id and psh.del_flag = '0'
+            ),
+            follow_count = (
+                select count(*) from project_follows pf 
+                where pf.project_id = ps.project_id and pf.del_flag = '0'
+            ),
+            update_time = now()
+        where ps.project_id = #{projectId}
+    </update>
+
+    <delete id="deleteProjectStatisticsById" parameterType="Long">
+        update project_statistics set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectStatisticsByIds" parameterType="String">
+        update project_statistics set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteStatisticsByProjectId" parameterType="Long">
+        update project_statistics set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+</mapper> 

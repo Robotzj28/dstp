@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.EmployeeSalaryMapper">
+
+    <resultMap type="com.ruoyi.dev.domain.EmployeeSalary" id="EmployeeSalaryResult">
+        <id property="id" column="id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="departmentName" column="department_name"/>
+        <result property="positionId" column="position_id"/>
+        <result property="positionName" column="position_name"/>
+        <result property="basicSalary" column="basic_salary"/>
+        <result property="positionSalary" column="position_salary"/>
+        <result property="performanceSalary" column="performance_salary"/>
+        <result property="subtotal" column="subtotal"/>
+        <result property="socialSecurity" column="social_security"/>
+        <result property="remark" column="remark"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <sql id="selectEmployeeSalaryVo">
+        select id, employee_id, employee_name, department_id, department_name, position_id, 
+               position_name, basic_salary, position_salary, performance_salary, subtotal, 
+               social_security, remark, create_user, create_time, update_user, update_time, del_flag
+        from employee_salary
+    </sql>
+
+    <!-- 根据条件查询人员工资表列表 -->
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.EmployeeSalary" resultMap="EmployeeSalaryResult">
+        <include refid="selectEmployeeSalaryVo"/>
+        where del_flag = '0'
+        order by create_time desc
+    </select>
+    
+    <select id="selectAllEmployeeSalary" resultMap="EmployeeSalaryResult">
+        <include refid="selectEmployeeSalaryVo"/>
+        where del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <!-- 根据员工ID查询工资信息 -->
+    <select id="selectEmployeeSalaryByEmployeeId" parameterType="string" resultMap="EmployeeSalaryResult">
+        <include refid="selectEmployeeSalaryVo"/>
+        where employee_id = #{employeeId} and del_flag = '0'
+        order by create_time desc
+        limit 1
+    </select>
+
+    <!-- 根据ID查询人员工资表 -->
+    <select id="selectById" parameterType="long" resultMap="EmployeeSalaryResult">
+        <include refid="selectEmployeeSalaryVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <!-- 新增人员工资表 -->
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.EmployeeSalary">
+        insert into employee_salary (id, employee_id, employee_name, department_id, department_name, position_id, 
+               position_name, basic_salary, position_salary, performance_salary, subtotal, 
+               social_security, remark, create_user, create_time, update_user, update_time, del_flag)
+        values (#{id}, #{employeeId}, #{employeeName}, #{departmentId}, #{departmentName}, #{positionId}, 
+               #{positionName}, #{basicSalary}, #{positionSalary}, #{performanceSalary}, #{subtotal}, 
+               #{socialSecurity}, #{remark}, #{createUser}, #{createTime}, #{updateUser}, #{updateTime}, #{delFlag})
+    </insert>
+
+    <!-- 修改人员工资表 -->
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.EmployeeSalary">
+        update employee_salary
+        <set>
+            <if test="employeeId != null">employee_id = #{employeeId},</if>
+            <if test="employeeName != null">employee_name = #{employeeName},</if>
+            <if test="departmentId != null">department_id = #{departmentId},</if>
+            <if test="departmentName != null">department_name = #{departmentName},</if>
+            <if test="positionId != null">position_id = #{positionId},</if>
+            <if test="positionName != null">position_name = #{positionName},</if>
+            <if test="basicSalary != null">basic_salary = #{basicSalary},</if>
+            <if test="positionSalary != null">position_salary = #{positionSalary},</if>
+            <if test="performanceSalary != null">performance_salary = #{performanceSalary},</if>
+            <if test="subtotal != null">subtotal = #{subtotal},</if>
+            <if test="socialSecurity != null">social_security = #{socialSecurity},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 删除人员工资表 -->
+    <delete id="deleteById" parameterType="long">
+        update employee_salary set del_flag = '1' where id = #{id}
+    </delete>
+
+    <!-- 批量删除人员工资表 -->
+    <delete id="deleteBatchIds" parameterType="java.util.Collection">
+        update employee_salary set del_flag = '1' where id in
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

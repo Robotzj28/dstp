@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TestReportMapper">
+
+    <resultMap type="TestReport" id="TestReportResult">
+        <id property="id" column="id" />
+        <result property="projectId" column="project_id" />
+        <result property="testCaseId" column="test_case_id" />
+        <result property="reportName" column="report_name" />
+        <result property="reportUrl" column="report_url" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectTestReportVo">
+        select id, project_id, test_case_id, report_name, report_url, del_flag,
+               create_by, create_time, update_by, update_time
+        from test_reports
+    </sql>
+
+    <select id="selectTestReportList" parameterType="Map" resultMap="TestReportResult">
+        <include refid="selectTestReportVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="testCaseId != null"> and test_case_id = #{testCaseId}</if>
+            <if test="reportName != null and reportName != ''"> and report_name like concat('%', #{reportName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectTestReportById" parameterType="Long" resultMap="TestReportResult">
+        <include refid="selectTestReportVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <insert id="insertTestReport" parameterType="TestReport" useGeneratedKeys="true" keyProperty="id">
+        insert into test_reports
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="testCaseId != null">test_case_id,</if>
+            <if test="reportName != null and reportName != ''">report_name,</if>
+            <if test="reportUrl != null and reportUrl != ''">report_url,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="testCaseId != null">#{testCaseId},</if>
+            <if test="reportName != null and reportName != ''">#{reportName},</if>
+            <if test="reportUrl != null and reportUrl != ''">#{reportUrl},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTestReport" parameterType="TestReport">
+        update test_reports
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="testCaseId != null">test_case_id = #{testCaseId},</if>
+            <if test="reportName != null and reportName != ''">report_name = #{reportName},</if>
+            <if test="reportUrl != null and reportUrl != ''">report_url = #{reportUrl},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteTestReportById" parameterType="Long">
+        update test_reports set del_flag = '1' where id = #{id}
+    </update>
+
+    <update id="deleteTestReportByIds" parameterType="String">
+        update test_reports set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

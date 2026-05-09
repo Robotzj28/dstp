@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.common.mapper.PubFilesMapper">
+
+    <resultMap id="PubFilesResult" type="com.ruoyi.common.domain.PubFiles">
+        <result property="id" column="id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="fileType" column="file_type"/>
+        <result property="uploadedAt" column="uploaded_at"/>
+        <result property="uploadedBy" column="uploaded_by"/>
+    </resultMap>
+
+    <sql id="selectPubFilesVo">
+        select id, file_name, file_size, file_url, file_type, uploaded_at, uploaded_by
+        from pub_files
+    </sql>
+
+    <select id="selectPubFilesById" parameterType="long" resultMap="PubFilesResult">
+        <include refid="selectPubFilesVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectPubFilesByFileUrl" parameterType="string" resultMap="PubFilesResult">
+        <include refid="selectPubFilesVo"/>
+        where file_url = #{fileUrl}
+    </select>
+
+    <select id="selectLatestPubFilesByFileName" parameterType="string" resultMap="PubFilesResult">
+        <include refid="selectPubFilesVo"/>
+        where file_name = #{fileName}
+        order by uploaded_at desc, id desc
+        limit 1
+    </select>
+
+    <select id="selectPubFilesList" parameterType="com.ruoyi.common.domain.PubFiles" resultMap="PubFilesResult">
+        <include refid="selectPubFilesVo"/>
+        <where>
+            <if test="id != null"> and id = #{id} </if>
+            <if test="fileName != null and fileName != ''"> and file_name like concat('%', #{fileName}, '%') </if>
+            <if test="fileSize != null"> and file_size = #{fileSize} </if>
+            <if test="fileUrl != null and fileUrl != ''"> and file_url = #{fileUrl} </if>
+            <if test="fileType != null and fileType != ''"> and file_type = #{fileType} </if>
+            <if test="uploadedAt != null"> and uploaded_at = #{uploadedAt} </if>
+            <if test="uploadedBy != null"> and uploaded_by = #{uploadedBy} </if>
+        </where>
+        order by uploaded_at desc, id desc
+    </select>
+
+    <insert id="insertPubFiles" parameterType="com.ruoyi.common.domain.PubFiles" useGeneratedKeys="true" keyProperty="id">
+        insert into pub_files
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+            <if test="fileType != null and fileType != ''">file_type,</if>
+            <if test="uploadedAt != null">uploaded_at,</if>
+            <if test="uploadedBy != null">uploaded_by,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+            <if test="fileType != null and fileType != ''">#{fileType},</if>
+            <if test="uploadedAt != null">#{uploadedAt},</if>
+            <if test="uploadedBy != null">#{uploadedBy},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePubFiles" parameterType="com.ruoyi.common.domain.PubFiles">
+        update pub_files
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+            <if test="fileType != null and fileType != ''">file_type = #{fileType},</if>
+            <if test="uploadedAt != null">uploaded_at = #{uploadedAt},</if>
+            <if test="uploadedBy != null">uploaded_by = #{uploadedBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deletePubFilesById" parameterType="long">
+        delete from pub_files where id = #{id}
+    </update>
+
+    <update id="deletePubFilesByIds" parameterType="String">
+        delete from pub_files where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

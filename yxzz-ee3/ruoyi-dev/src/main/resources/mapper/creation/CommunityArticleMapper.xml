@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  社区文章 Mapper XML
+  说明：表名为 community_article，请按实际表名调整
+-->
+<mapper namespace="com.ruoyi.dev.mapper.creation.CommunityArticleMapper">
+
+    <!-- 结果映射：字段与属性对应关系 -->
+    <resultMap id="CommunityArticleResult" type="com.ruoyi.dev.domain.community.CommunityArticle">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="summary" column="summary"/>
+        <result property="contentHtml" column="content_html"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="category" column="category"/>
+        <result property="visibility" column="visibility"/>
+        <result property="commentSetting" column="comment_setting"/>
+        <result property="status" column="status"/>
+        <result property="authorName" column="author_name"/>
+        <result property="authorAvatar" column="author_avatar"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="views" column="views"/>
+        <result property="likes" column="likes"/>
+        <result property="comments" column="comments"/>
+        <result property="collections" column="collections"/>
+        <!-- 交互状态（当前用户）-->
+        <result property="isLiked" column="isLiked"/>
+        <result property="isFavorited" column="isFavorited"/>
+    </resultMap>
+
+    <!-- 列表查询（支持条件过滤，包含当前用户交互状态） -->
+    <select id="selectArticleList" parameterType="map" resultMap="CommunityArticleResult">
+        SELECT
+            a.id, a.user_id, a.title, a.summary, a.content_html, a.cover_image, a.category,
+            a.visibility, a.comment_setting, a.status, a.author_name, a.author_avatar,
+            a.publish_time, a.update_time, a.views, a.likes, a.comments, a.collections,
+            CASE WHEN l.article_id IS NOT NULL THEN 1 ELSE 0 END AS isLiked,
+            CASE WHEN c.article_id IS NOT NULL THEN 1 ELSE 0 END AS isFavorited
+        FROM community_article a
+        LEFT JOIN community_like l ON l.article_id = a.id AND l.user_id = #{userId}
+        LEFT JOIN community_collect c ON c.article_id = a.id AND c.user_id = #{userId}
+        <where>
+            a.del_flag = '0'
+            <if test="category != null and category != ''">
+                AND a.category = #{category}
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+            <if test="visibility != null and visibility != ''">
+                AND a.visibility = #{visibility}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR a.summary LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="authorId != null">
+                AND a.user_id = #{authorId}
+            </if>
+            <if test="onlyCollected != null and onlyCollected == true">
+                AND c.user_id IS NOT NULL
+            </if>
+        </where>
+        <choose>
+            <when test="sortBy == 'hot'">
+                ORDER BY 
+                  COALESCE(a.views,0) * #{wViews}
+                + COALESCE(a.likes,0) * #{wLikes}
+                + COALESCE(a.comments,0) * #{wComments}
+                + COALESCE(a.collections,0) * #{wCollections}
+                DESC,
+                a.publish_time DESC
+            </when>
+            <when test="sortBy == 'update_time'">
+                ORDER BY a.update_time DESC
+            </when>
+            <when test="sortBy == 'views'">
+                ORDER BY a.views DESC
+            </when>
+            <when test="sortBy == 'likes'">
+                ORDER BY a.likes DESC
+            </when>
+            <otherwise>
+                ORDER BY a.publish_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 详情查询 -->
+    <select id="selectArticleById" parameterType="long" resultMap="CommunityArticleResult">
+        SELECT
+            id, user_id, title, summary, content_html, cover_image, category,
+            visibility, comment_setting, status, author_name, author_avatar,
+            publish_time, update_time, views, likes, comments, collections
+        FROM community_article
+        WHERE id = #{id}
+    </select>
+
+    <!-- 详情查询（包含交互状态） -->
+    <select id="selectArticleDetailWithInteraction" resultMap="CommunityArticleResult">
+        SELECT
+            a.id, a.user_id, a.title, a.summary, a.content_html, a.cover_image, a.category,
+            a.visibility, a.comment_setting, a.status, a.author_name, a.author_avatar,
+            a.publish_time, a.update_time, a.views, a.likes, a.comments, a.collections,
+            CASE WHEN l.article_id IS NOT NULL THEN 1 ELSE 0 END AS isLiked,
+            CASE WHEN c.article_id IS NOT NULL THEN 1 ELSE 0 END AS isFavorited
+        FROM community_article a
+        LEFT JOIN community_like l ON l.article_id = a.id AND l.user_id = #{userId}
+        LEFT JOIN community_collect c ON c.article_id = a.id AND c.user_id = #{userId}
+        WHERE a.id = #{id} AND a.del_flag = '0'
+    </select>
+
+    <!-- 插入文章（草稿） -->
+    <insert id="insertArticle" parameterType="com.ruoyi.dev.domain.community.CommunityArticle" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO community_article
+        (user_id, title, summary, content_html, cover_image, category, visibility, comment_setting, status, author_name, author_avatar, update_time)
+        VALUES
+        (#{userId}, #{title}, #{summary}, #{contentHtml}, #{coverImage}, #{category}, #{visibility}, #{commentSetting}, #{status}, #{authorName}, #{authorAvatar}, NOW())
+    </insert>
+
+    <!-- 更新文章 -->
+    <update id="updateArticle" parameterType="com.ruoyi.dev.domain.community.CommunityArticle">
+        UPDATE community_article
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="contentHtml != null">content_html = #{contentHtml},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="visibility != null">visibility = #{visibility},</if>
+            <if test="commentSetting != null">comment_setting = #{commentSetting},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 发布文章 -->
+    <update id="publishArticle" parameterType="long">
+        UPDATE community_article
+        SET status = 'published', publish_time = NOW(), update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新可见性 -->
+    <update id="updateVisibility" parameterType="map">
+        UPDATE community_article
+        SET visibility = #{visibility}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新评论设置 -->
+    <update id="updateCommentSetting" parameterType="map">
+        UPDATE community_article
+        SET comment_setting = #{commentSetting}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新点赞计数（可加可减） -->
+    <update id="updateLikes">
+        UPDATE community_article
+        SET likes = COALESCE(likes, 0) + #{delta}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新收藏计数（可加可减） -->
+    <update id="updateCollections">
+        UPDATE community_article
+        SET collections = COALESCE(collections, 0) + #{delta}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新评论计数（可加可减） -->
+    <update id="updateComments">
+        UPDATE community_article
+        SET comments = COALESCE(comments, 0) + #{delta}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 浏览量加一（不更新更新时间；仅内容编辑时更新） -->
+    <update id="incrementViews" parameterType="long">
+        UPDATE community_article
+        SET views = COALESCE(views, 0) + 1
+        WHERE id = #{id}
+    </update>
+
+    <!-- 文章统计 -->
+    <select id="selectArticleStats" parameterType="long" resultType="map">
+        SELECT views, likes, comments, collections
+        FROM community_article
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 推荐作者：按已发布文章数倒序 -->
+    <select id="selectTopAuthors" parameterType="int" resultType="map">
+        SELECT
+            user_id AS id,
+            COALESCE(author_name, '') AS name,
+            COALESCE(author_avatar, '') AS avatar,
+            COUNT(1) AS articles
+        FROM community_article
+        WHERE status = 'published' AND del_flag = '0'
+        GROUP BY user_id, author_name, author_avatar
+        ORDER BY articles DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 社区整体统计：文章总数、今日发布、今日阅读(近似)、参与用户数 -->
+    <select id="selectCommunityStats" parameterType="long" resultType="map">
+        SELECT
+            COALESCE((SELECT COUNT(*) FROM community_article WHERE status = 'published' AND del_flag = '0'), 0) AS totalArticles,
+            COALESCE((SELECT COUNT(*) FROM community_article WHERE status = 'published' AND DATE(publish_time) = CURRENT_DATE AND del_flag = '0'), 0) AS todayPosts,
+            (
+              SELECT COUNT(*) FROM community_article_view_log
+              WHERE DATE(view_time) = CURRENT_DATE
+              <if test="userId != null">AND user_id = #{userId}</if>
+            ) AS todayViews,
+            COALESCE((SELECT COUNT(*) FROM sys_user WHERE del_flag = '0'), 0) AS totalUsers,
+            (
+              CASE 
+                WHEN (
+                  (SELECT COUNT(*) FROM community_article_view_log 
+                    WHERE view_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                      AND view_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                  ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                ) > 0 
+                THEN ROUND(
+                  (
+                    (
+                      (SELECT COUNT(*) FROM community_article_view_log 
+                        WHERE DATE(view_time) = CURDATE()
+                      )
+                    ) - 
+                    (
+                      (SELECT COUNT(*) FROM community_article_view_log 
+                        WHERE view_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                          AND view_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                      ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                    )
+                  ) 
+                  / 
+                  (
+                    (SELECT COUNT(*) FROM community_article_view_log 
+                      WHERE view_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                        AND view_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                    ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                  )
+                  * 100, 2)
+                ELSE 0
+              END
+            ) AS growthViews,
+            (
+              CASE 
+                WHEN (
+                  (SELECT COUNT(*) FROM community_article 
+                    WHERE status = 'published' AND del_flag = '0'
+                      AND publish_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                      AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                  ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                ) > 0 
+                THEN ROUND(
+                  (
+                    (
+                      (SELECT COUNT(*) FROM community_article 
+                        WHERE status = 'published' AND del_flag = '0' AND DATE(publish_time) = CURDATE())
+                    ) - 
+                    (
+                      (SELECT COUNT(*) FROM community_article 
+                        WHERE status = 'published' AND del_flag = '0'
+                          AND publish_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                          AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                      ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                    )
+                  ) 
+                  / 
+                  (
+                    (SELECT COUNT(*) FROM community_article 
+                      WHERE status = 'published' AND del_flag = '0'
+                        AND publish_time >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                        AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                    ) / DAY(LAST_DAY(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)))
+                  )
+                  * 100, 2)
+                ELSE 0
+              END
+            ) AS growthPosts,
+            (
+              CASE 
+                WHEN (
+                  SELECT COUNT(*) FROM community_article WHERE status = 'published' AND del_flag = '0'
+                    AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                ) > 0 
+                THEN ROUND(
+                  (
+                    (
+                      SELECT COUNT(*) FROM community_article WHERE status = 'published' AND del_flag = '0'
+                    ) - 
+                    (
+                      SELECT COUNT(*) FROM community_article WHERE status = 'published' AND del_flag = '0'
+                        AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                    )
+                  ) 
+                  / 
+                  (
+                    SELECT COUNT(*) FROM community_article WHERE status = 'published' AND del_flag = '0'
+                      AND publish_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                  )
+                  * 100, 2)
+                ELSE 0
+              END
+            ) AS growthArticles,
+            (
+              CASE 
+                WHEN (
+                  SELECT COUNT(*) FROM sys_user WHERE del_flag = '0'
+                    AND (create_time IS NULL OR create_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01'))
+                ) > 0 
+                THEN ROUND(
+                  (
+                    (
+                      SELECT COUNT(*) FROM sys_user WHERE del_flag = '0'
+                    ) - 
+                    (
+                      SELECT COUNT(*) FROM sys_user WHERE del_flag = '0'
+                        AND (create_time IS NULL OR create_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01'))
+                    )
+                  ) 
+                  / 
+                  (
+                    SELECT COUNT(*) FROM sys_user WHERE del_flag = '0'
+                      AND (create_time IS NULL OR create_time &lt; DATE_FORMAT(CURDATE(), '%Y-%m-01'))
+                  )
+                  * 100, 2)
+                ELSE 0
+              END
+            ) AS growthUsers
+    </select>
+
+    <!-- 删除文章（逻辑删除） -->
+    <update id="deleteArticleById" parameterType="long">
+        UPDATE community_article
+        SET del_flag = '2'
+        WHERE id = #{id}
+    </update>
+
+    <!-- 用户文章统计汇总 -->
+    <select id="selectUserTotalStats" parameterType="long" resultType="map">
+        SELECT
+            COALESCE(SUM(views), 0) as totalViews,
+            COALESCE(SUM(likes), 0) as totalLikes,
+            COALESCE(SUM(comments), 0) as totalComments,
+            COALESCE(SUM(collections), 0) as totalCollections,
+            COUNT(*) as totalArticles
+        FROM community_article
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND status = 'published'
+    </select>
+
+</mapper>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectGoalAttachmentMapper">
+    
+    <resultMap type="ProjectGoalAttachment" id="ProjectGoalAttachmentResult">
+        <result property="id"                      column="id"                      />
+        <result property="projectId"               column="project_id"              />
+        <result property="technicalDocumentUrl"    column="technical_document_url"  />
+        <result property="technicalDocumentName"   column="technical_document_name" />
+        <result property="fileSize"                column="file_size"               />
+        <result property="delFlag"                 column="del_flag"                />
+        <result property="createBy"                column="create_by"               />
+        <result property="createTime"              column="create_time"             />
+        <result property="updateBy"                column="update_by"               />
+        <result property="updateTime"              column="update_time"             />
+    </resultMap>
+
+    <sql id="selectProjectGoalAttachmentVo">
+        select id, project_id, technical_document_url, technical_document_name, file_size, del_flag,
+               create_by, create_time, update_by, update_time 
+        from project_goal_attachments
+    </sql>
+
+    <select id="selectProjectGoalAttachmentList" parameterType="ProjectGoalAttachment" resultMap="ProjectGoalAttachmentResult">
+        <include refid="selectProjectGoalAttachmentVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="technicalDocumentName != null and technicalDocumentName != ''"> and technical_document_name like concat('%', #{technicalDocumentName}, '%')</if>
+            <if test="technicalDocumentUrl != null and technicalDocumentUrl != ''"> and technical_document_url like concat('%', #{technicalDocumentUrl}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectGoalAttachmentListWithParams" resultMap="ProjectGoalAttachmentResult">
+        <include refid="selectProjectGoalAttachmentVo"/>
+        <where>  
+            del_flag = '0'
+            <if test="projectGoalAttachment.projectId != null"> and project_id = #{projectGoalAttachment.projectId}</if>
+            <if test="projectGoalAttachment.technicalDocumentName != null and projectGoalAttachment.technicalDocumentName != ''"> and technical_document_name like concat('%', #{projectGoalAttachment.technicalDocumentName}, '%')</if>
+            <if test="projectGoalAttachment.technicalDocumentUrl != null and projectGoalAttachment.technicalDocumentUrl != ''"> and technical_document_url like concat('%', #{projectGoalAttachment.technicalDocumentUrl}, '%')</if>
+            <if test="params.keyword != null and params.keyword != ''">
+                and (technical_document_name like concat('%', #{params.keyword}, '%') 
+                     or technical_document_url like concat('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectProjectGoalAttachmentById" parameterType="Long" resultMap="ProjectGoalAttachmentResult">
+        <include refid="selectProjectGoalAttachmentVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectProjectGoalAttachmentsByProjectId" parameterType="Long" resultMap="ProjectGoalAttachmentResult">
+        <include refid="selectProjectGoalAttachmentVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by create_time desc
+    </select>
+        
+    <insert id="insertProjectGoalAttachment" parameterType="ProjectGoalAttachment" useGeneratedKeys="true" keyProperty="id">
+        insert into project_goal_attachments
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="technicalDocumentUrl != null">technical_document_url,</if>
+            <if test="technicalDocumentName != null">technical_document_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="technicalDocumentUrl != null">#{technicalDocumentUrl},</if>
+            <if test="technicalDocumentName != null">#{technicalDocumentName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertProjectGoalAttachments" parameterType="java.util.List">
+        insert into project_goal_attachments(project_id, technical_document_url, technical_document_name, file_size, del_flag, create_by, create_time)
+        values
+        <foreach collection="attachments" item="attachment" index="index" separator=",">
+            (#{attachment.projectId}, #{attachment.technicalDocumentUrl}, #{attachment.technicalDocumentName}, 
+             #{attachment.fileSize}, #{attachment.delFlag}, #{attachment.createBy}, #{attachment.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateProjectGoalAttachment" parameterType="ProjectGoalAttachment">
+        update project_goal_attachments
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="technicalDocumentUrl != null">technical_document_url = #{technicalDocumentUrl},</if>
+            <if test="technicalDocumentName != null">technical_document_name = #{technicalDocumentName},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectGoalAttachmentById" parameterType="Long">
+        update project_goal_attachments set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectGoalAttachmentByIds" parameterType="String">
+        update project_goal_attachments set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteProjectGoalAttachmentsByProjectId" parameterType="Long">
+        delete from project_goal_attachments where project_id = #{projectId}
+    </delete>
+
+</mapper>

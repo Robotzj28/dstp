@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.MessageInfoMapper">
+
+    <resultMap id="MessageInfoResult" type="com.ruoyi.dev.domain.MessageInfo">
+        <id    column="id"            property="id" />
+        <result column="project_id"    property="projectId" />
+        <result column="message_type"  property="messageType" />
+        <result column="title"         property="title" />
+        <result column="app_code"      property="appCode" />
+        <result column="link_url"      property="linkUrl" />
+        <result column="service_name"  property="serviceName" />
+        <result column="app_key"       property="appKey" />
+        <result column="app_secret"    property="appSecret" />
+        <result column="temp_code"     property="tempCode" />
+        <result column="redirect_uri"  property="redirectUri" />
+        <result column="create_user_id" property="createUserId" />
+        <result column="update_user_id" property="updateUserId" />
+        <result column="gmt_create"     property="gmtCreate" />
+        <result column="gmt_modified"   property="gmtModified" />
+        <result column="is_deleted"     property="isDeleted" />
+    </resultMap>
+
+    <sql id="selectMessageInfoVo">
+        select id, project_id, message_type, title, app_code, link_url, service_name, app_key, app_secret,
+               temp_code, redirect_uri, create_user_id, update_user_id, gmt_create, gmt_modified, is_deleted
+          from crm_message_info
+    </sql>
+
+    <select id="selectMessageInfoById" parameterType="Long" resultMap="MessageInfoResult">
+        <include refid="selectMessageInfoVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectMessageInfoList" parameterType="map" resultMap="MessageInfoResult">
+        <include refid="selectMessageInfoVo" />
+        <where>
+            is_deleted = 0
+            <if test="projectId != null">and project_id = #{projectId}</if>
+            <if test="messageType != null">and message_type = #{messageType}</if>
+            <if test="title != null and title != ''">and title like concat('%', #{title}, '%')</if>
+            <if test="appCode != null and appCode != ''">and app_code = #{appCode}</if>
+        </where>
+        order by gmt_create desc
+    </select>
+
+    <insert id="insertMessageInfo" parameterType="com.ruoyi.dev.domain.MessageInfo">
+        insert into crm_message_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="messageType != null">message_type,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="appCode != null and appCode != ''">app_code,</if>
+            <if test="linkUrl != null and linkUrl != ''">link_url,</if>
+            <if test="serviceName != null and serviceName != ''">service_name,</if>
+            <if test="appKey != null and appKey != ''">app_key,</if>
+            <if test="appSecret != null and appSecret != ''">app_secret,</if>
+            <if test="tempCode != null and tempCode != ''">temp_code,</if>
+            <if test="redirectUri != null and redirectUri != ''">redirect_uri,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id,</if>
+            <if test="gmtCreate != null">gmt_create,</if>
+            <if test="gmtModified != null">gmt_modified,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="messageType != null">#{messageType},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="appCode != null and appCode != ''">#{appCode},</if>
+            <if test="linkUrl != null and linkUrl != ''">#{linkUrl},</if>
+            <if test="serviceName != null and serviceName != ''">#{serviceName},</if>
+            <if test="appKey != null and appKey != ''">#{appKey},</if>
+            <if test="appSecret != null and appSecret != ''">#{appSecret},</if>
+            <if test="tempCode != null and tempCode != ''">#{tempCode},</if>
+            <if test="redirectUri != null and redirectUri != ''">#{redirectUri},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="updateUserId != null and updateUserId != ''">#{updateUserId},</if>
+            <if test="gmtCreate != null">#{gmtCreate},</if>
+            <if test="gmtModified != null">#{gmtModified},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMessageInfo" parameterType="com.ruoyi.dev.domain.MessageInfo">
+        update crm_message_info
+        <set>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="messageType != null">message_type = #{messageType},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="appCode != null and appCode != ''">app_code = #{appCode},</if>
+            <if test="linkUrl != null and linkUrl != ''">link_url = #{linkUrl},</if>
+            <if test="serviceName != null and serviceName != ''">service_name = #{serviceName},</if>
+            <if test="appKey != null and appKey != ''">app_key = #{appKey},</if>
+            <if test="appSecret != null and appSecret != ''">app_secret = #{appSecret},</if>
+            <if test="tempCode != null and tempCode != ''">temp_code = #{tempCode},</if>
+            <if test="redirectUri != null and redirectUri != ''">redirect_uri = #{redirectUri},</if>
+            <if test="updateUserId != null and updateUserId != ''">update_user_id = #{updateUserId},</if>
+            <if test="gmtModified != null">gmt_modified = #{gmtModified},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMessageInfoById" parameterType="Long">
+        update crm_message_info set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteMessageInfoByIds" parameterType="Long">
+        update crm_message_info set is_deleted = 1 where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

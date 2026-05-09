@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.TestCaseMapper">
+    
+    <resultMap type="TestCase" id="TestCaseResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="functionListId"    column="function_list_id"    />
+        <result property="functionPoints"    column="function_points"    />
+        <result property="menuId"    column="menu_id"    />
+        <result property="menuName"    column="menu_name"    />
+        <result property="operateUserName"    column="operate_user_name"    />
+        <result property="testType"    column="test_type"    />
+        <result property="addType"    column="add_type"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectTestCaseVo">
+        select id, project_id, function_list_id, function_points, menu_id, menu_name, 
+               operate_user_name, test_type, add_type, status, del_flag, 
+               create_by, create_time, update_by, update_time, remark 
+        from test_cases
+    </sql>
+
+    <select id="selectTestCaseList" parameterType="TestCase" resultMap="TestCaseResult">
+        <include refid="selectTestCaseVo"/>
+        <where>
+            del_flag = '0'
+            <if test="projectId != null"> and project_id = #{projectId}</if>
+            <if test="functionListId != null"> and function_list_id = #{functionListId}</if>
+            <if test="functionPoints != null and functionPoints != ''"> and function_points like concat('%', #{functionPoints}, '%')</if>
+            <if test="menuId != null"> and menu_id = #{menuId}</if>
+            <if test="menuName != null and menuName != ''"> and menu_name like concat('%', #{menuName}, '%')</if>
+            <if test="operateUserName != null and operateUserName != ''"> and operate_user_name like concat('%', #{operateUserName}, '%')</if>
+            <if test="testType != null and testType != ''"> and test_type = #{testType}</if>
+            <if test="addType != null and addType != ''"> and add_type = #{addType}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectTestCaseListWithParams" resultMap="TestCaseResult">
+        <include refid="selectTestCaseVo"/>
+        <where>
+            del_flag = '0'
+            <if test="testCase.projectId != null"> and project_id = #{testCase.projectId}</if>
+            <if test="testCase.functionListId != null"> and function_list_id = #{testCase.functionListId}</if>
+            <if test="testCase.menuId != null"> and menu_id = #{testCase.menuId}</if>
+            <if test="params.functionPoints != null and params.functionPoints != ''"> 
+                and function_points like concat('%', #{params.functionPoints}, '%')
+            </if>
+            <if test="params.status != null and params.status != ''"> and status = #{params.status}</if>
+            <if test="params.testType != null and params.testType != ''"> and test_type = #{params.testType}</if>
+            <if test="params.addType != null and params.addType != ''"> and add_type = #{params.addType}</if>
+            <if test="params.operateUserName != null and params.operateUserName != ''"> 
+                and operate_user_name like concat('%', #{params.operateUserName}, '%')
+            </if>
+        </where>
+        <choose>
+            <when test="params.sortBy != null and params.sortBy == 'updateTime'">
+                order by update_time 
+                <if test="params.sortOrder != null and params.sortOrder == 'asc'">asc</if>
+                <if test="params.sortOrder == null or params.sortOrder == 'desc'">desc</if>
+            </when>
+            <when test="params.sortBy != null and params.sortBy == 'functionPoints'">
+                order by function_points 
+                <if test="params.sortOrder != null and params.sortOrder == 'asc'">asc</if>
+                <if test="params.sortOrder == null or params.sortOrder == 'desc'">desc</if>
+            </when>
+            <otherwise>
+                order by create_time desc
+            </otherwise>
+        </choose>
+    </select>
+    
+    <select id="selectTestCaseById" parameterType="Long" resultMap="TestCaseResult">
+        <include refid="selectTestCaseVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectTestCasesByProjectId" parameterType="Long" resultMap="TestCaseResult">
+        <include refid="selectTestCaseVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="selectTestCasesByMenuId" parameterType="Long" resultMap="TestCaseResult">
+        <include refid="selectTestCaseVo"/>
+        where menu_id = #{menuId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <select id="checkFunctionPointsDuplicate" resultType="int">
+        select count(*) from test_cases 
+        where function_points = #{functionPoints} 
+        and menu_id = #{menuId} 
+        and del_flag = '0'
+        <if test="excludeId != null">
+            and id != #{excludeId}
+        </if>
+    </select>
+        
+    <insert id="insertTestCase" parameterType="TestCase" useGeneratedKeys="true" keyProperty="id">
+        insert into test_cases
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="functionListId != null">function_list_id,</if>
+            <if test="functionPoints != null and functionPoints != ''">function_points,</if>
+            <if test="menuId != null">menu_id,</if>
+            <if test="menuName != null and menuName != ''">menu_name,</if>
+            <if test="operateUserName != null and operateUserName != ''">operate_user_name,</if>
+            <if test="testType != null and testType != ''">test_type,</if>
+            <if test="addType != null and addType != ''">add_type,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="functionListId != null">#{functionListId},</if>
+            <if test="functionPoints != null and functionPoints != ''">#{functionPoints},</if>
+            <if test="menuId != null">#{menuId},</if>
+            <if test="menuName != null and menuName != ''">#{menuName},</if>
+            <if test="operateUserName != null and operateUserName != ''">#{operateUserName},</if>
+            <if test="testType != null and testType != ''">#{testType},</if>
+            <if test="addType != null and addType != ''">#{addType},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTestCase" parameterType="TestCase">
+        update test_cases
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="functionListId != null">function_list_id = #{functionListId},</if>
+            <if test="functionPoints != null and functionPoints != ''">function_points = #{functionPoints},</if>
+            <if test="menuId != null">menu_id = #{menuId},</if>
+            <if test="menuName != null and menuName != ''">menu_name = #{menuName},</if>
+            <if test="operateUserName != null and operateUserName != ''">operate_user_name = #{operateUserName},</if>
+            <if test="testType != null and testType != ''">test_type = #{testType},</if>
+            <if test="addType != null and addType != ''">add_type = #{addType},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTestCaseById" parameterType="Long">
+        update test_cases set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteTestCaseByIds" parameterType="String">
+        update test_cases set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

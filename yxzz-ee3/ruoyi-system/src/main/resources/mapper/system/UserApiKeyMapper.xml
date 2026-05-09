@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.UserApiKeyMapper">
+    <resultMap id="UserApiKeyResult" type="com.ruoyi.system.domain.UserApiKey">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="api_key_hash" property="apiKeyHash" />
+        <result column="name" property="name" />
+        <result column="status" property="status" />
+        <result column="expire_time" property="expireTime" />
+        <result column="last_used_time" property="lastUsedTime" />
+        <result column="ip_whitelist" property="ipWhitelist" />
+        <result column="scope" property="scope" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <select id="selectByApiKeyHash" parameterType="string" resultMap="UserApiKeyResult">
+        SELECT id, user_id, api_key_hash, name, status, expire_time, last_used_time, ip_whitelist, scope, create_time, update_time, remark
+        FROM user_api_keys
+        WHERE api_key_hash = #{apiKeyHash}
+        LIMIT 1
+    </select>
+
+    <select id="selectById" parameterType="long" resultMap="UserApiKeyResult">
+        SELECT id, user_id, api_key_hash, name, status, expire_time, last_used_time, ip_whitelist, scope, create_time, update_time, remark
+        FROM user_api_keys
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <insert id="insertUserApiKey" parameterType="com.ruoyi.system.domain.UserApiKey" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_api_keys (
+            user_id, api_key_hash, name, status, expire_time, ip_whitelist, scope, remark, create_time
+        ) VALUES (
+            #{userId}, #{apiKeyHash}, #{name}, #{status}, #{expireTime}, #{ipWhitelist}, #{scope}, #{remark}, sysdate()
+        )
+    </insert>
+
+    <update id="updateUserApiKey" parameterType="com.ruoyi.system.domain.UserApiKey">
+        UPDATE user_api_keys
+        <set>
+            <if test="apiKeyHash != null">api_key_hash = #{apiKeyHash},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="lastUsedTime != null">last_used_time = #{lastUsedTime},</if>
+            <if test="ipWhitelist != null">ip_whitelist = #{ipWhitelist},</if>
+            <if test="scope != null">scope = #{scope},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteUserApiKeyById" parameterType="long">
+        DELETE FROM user_api_keys WHERE id = #{id}
+    </delete>
+
+    <select id="selectListByUserId" parameterType="long" resultMap="UserApiKeyResult">
+        SELECT id, user_id, api_key_hash, name, status, expire_time, last_used_time, ip_whitelist, scope, create_time, update_time, remark
+        FROM user_api_keys
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增：根据用户ID查询唯一密钥详情（一个用户只有一个key） -->
+    <select id="selectByUserId" parameterType="long" resultMap="UserApiKeyResult">
+        SELECT id, user_id, api_key_hash, name, status, expire_time, last_used_time, ip_whitelist, scope, create_time, update_time, remark
+        FROM user_api_keys
+        WHERE user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <update id="updateLastUsedTime">
+        UPDATE user_api_keys SET last_used_time = #{lastUsedTime}, update_time = sysdate() WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE user_api_keys SET status = #{status}, update_time = sysdate() WHERE id = #{id}
+    </update>
+</mapper>

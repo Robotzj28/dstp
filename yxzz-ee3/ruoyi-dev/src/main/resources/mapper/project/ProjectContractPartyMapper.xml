@@ -1,0 +1,75 @@
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectContractPartyMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectContractParty" id="ProjectContractPartyResult">
+        <result property="id" column="id"/>
+        <result property="contractId" column="contract_id"/>
+        <result property="partyType" column="party_type"/>
+        <result property="name" column="name"/>
+        <result property="creditCode" column="credit_code"/>
+        <result property="legalRep" column="legal_rep"/>
+        <result property="contact" column="contact"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    
+    <select id="selectByContractId" parameterType="Long" resultMap="ProjectContractPartyResult">
+        select
+        <include refid="Base_Column_List"/>
+        from project_contract_party
+        where contract_id = #{contractId} and del_flag = '0'
+    </select>
+    
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.ProjectContractParty">
+        insert into project_contract_party (
+            contract_id,
+            party_type,
+            name,
+            credit_code,
+            legal_rep,
+            contact,
+            phone,
+            address,
+            create_time,
+            update_time,
+            del_flag
+        ) values (
+            #{contractId},
+            #{partyType},
+            #{name},
+            #{creditCode},
+            #{legalRep},
+            #{contact},
+            #{phone},
+            #{address},
+            #{createTime},
+            #{updateTime},
+            #{delFlag}
+        )
+    </insert>
+    
+    <delete id="deleteByContractId" parameterType="Long">
+        delete from project_contract_party
+        where contract_id = #{contractId}
+    </delete>
+    
+    <sql id="Base_Column_List">
+        id,
+        contract_id,
+        party_type,
+        name,
+        credit_code,
+        legal_rep,
+        contact,
+        phone,
+        address,
+        create_time,
+        update_time,
+        del_flag
+    </sql>
+</mapper>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.DocumentationMapper">
+    
+    <!-- 操作说明文档表 -->
+    <sql id="tableName">dev_documentation</sql>
+    
+    <!-- 查询条件 -->
+    <sql id="selectDocumentationWhere">
+        <where>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            AND del_flag = 0
+        </where>
+    </sql>
+    
+    <!-- 查询操作说明文档列表 -->
+    <select id="selectDocumentationList" parameterType="string" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS fileName,
+            file_path AS filePath,
+            file_url AS fileUrl,
+            file_size AS fileSize,
+            type,
+            type_name AS typeName,
+            description,
+            create_by AS createBy,
+            create_user_id AS createUserId,
+            create_time AS createTime,
+            update_by AS updateBy,
+            update_user_id AS updateUserId,
+            update_time AS updateTime
+        FROM
+            <include refid="tableName" />
+        <include refid="selectDocumentationWhere" />
+        ORDER BY
+            create_time DESC
+    </select>
+    
+    <!-- 根据文档ID查询文档详情 -->
+    <select id="selectDocumentationById" parameterType="Long" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS fileName,
+            file_path AS filePath,
+            file_url AS fileUrl,
+            file_size AS fileSize,
+            type,
+            type_name AS typeName,
+            description,
+            create_by AS createBy,
+            create_user_id AS createUserId,
+            create_time AS createTime,
+            update_by AS updateBy,
+            update_user_id AS updateUserId,
+            update_time AS updateTime
+        FROM
+            <include refid="tableName" />
+        WHERE
+            id = #{docId}
+            AND del_flag = 0
+    </select>
+    
+    <!-- 更新文档URL -->
+    <update id="updateDocumentationUrl" parameterType="java.util.Map">
+        UPDATE
+            <include refid="tableName" />
+        SET
+            file_url = #{fileUrl},
+            update_by = #{updateBy,jdbcType=VARCHAR},
+            update_user_id = #{updateUserId,jdbcType=BIGINT},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        WHERE
+            id = #{docId}
+            AND del_flag = 0
+    </update>
+    
+    <!-- 新增操作说明文档 -->
+    <insert id="insertDocumentation" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+            <include refid="tableName" />
+            (
+                file_name,
+                file_path,
+                file_url,
+                file_size,
+                type,
+                type_name,
+                description,
+                create_by,
+                create_user_id,
+                create_time,
+                update_by,
+                update_user_id,
+                update_time,
+                del_flag
+            )
+        VALUES
+            (
+                #{fileName},
+                #{filePath},
+                #{fileUrl},
+                #{fileSize},
+                #{type},
+                #{typeName},
+                #{description},
+                #{createBy},
+                #{createUserId},
+                #{createTime},
+                #{updateBy},
+                #{updateUserId},
+                #{updateTime},
+                #{delFlag}
+            )
+    </insert>
+    
+    <!-- 删除操作说明文档（逻辑删除） -->
+    <update id="deleteDocumentationById" parameterType="java.util.Map">
+        UPDATE
+            <include refid="tableName" />
+        SET
+            del_flag = 1,
+            update_by = #{updateBy,jdbcType=VARCHAR},
+            update_user_id = #{updateUserId,jdbcType=BIGINT},
+            update_time = #{updateTime,jdbcType=TIMESTAMP}
+        WHERE
+            id = #{docId}
+    </update>
+
+    <!-- 查询已存在的文档类型 -->
+    <select id="selectDistinctTypes" resultType="java.lang.String">
+        SELECT DISTINCT
+            type
+        FROM
+            <include refid="tableName" />
+        WHERE
+            del_flag = 0
+        ORDER BY
+            type ASC
+    </select>
+</mapper>

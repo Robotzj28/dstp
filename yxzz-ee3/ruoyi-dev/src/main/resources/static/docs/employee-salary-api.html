@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人员工资表API文档</title>
+    <style>
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #3498db;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #2980b9;
+            margin-top: 20px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        .endpoint {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        .http-method {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .get {
+            background-color: #61affe;
+            color: white;
+        }
+        .post {
+            background-color: #49cc90;
+            color: white;
+        }
+        .put {
+            background-color: #fca130;
+            color: white;
+        }
+        .delete {
+            background-color: #f93e3e;
+            color: white;
+        }
+        .url {
+            font-family: monospace;
+            background-color: #e9ecef;
+            padding: 3px 6px;
+            border-radius: 3px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: monospace;
+        }
+        .permission {
+            background-color: #e2e3e5;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>人员工资表API文档</h1>
+    <p>本文档提供了人员工资表模块的API接口说明，包括数据查询、新增、修改、删除以及导入导出功能。</p>
+    
+    <h2>基本信息</h2>
+    <table>
+        <tr>
+            <th>基础路径</th>
+            <td><code>/employee-salary</code></td>
+        </tr>
+        <tr>
+            <th>授权要求</th>
+            <td>所有接口都需要授权访问，具体权限要求见各接口说明</td>
+        </tr>
+    </table>
+
+    <h2>API接口列表</h2>
+
+    <!-- 获取人员工资列表 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method get">GET</span>
+            <span class="url">/employee-salary/list</span>
+        </h3>
+        <p>获取人员工资列表，支持分页和条件查询</p>
+        <p><span class="permission">权限要求: tool:employee-salary:list</span></p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>pageNum</td>
+                <td>integer</td>
+                <td>否</td>
+                <td>页码，默认为1</td>
+            </tr>
+            <tr>
+                <td>pageSize</td>
+                <td>integer</td>
+                <td>否</td>
+                <td>每页条数，默认为10</td>
+            </tr>
+            <tr>
+                <td>employeeName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>员工姓名，支持模糊查询</td>
+            </tr>
+            <tr>
+                <td>departmentName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>部门名称</td>
+            </tr>
+            <tr>
+                <td>positionName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>岗位名称</td>
+            </tr>
+            <!-- 其他查询参数 -->
+        </table>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功",
+    "data": {
+        "total": 5,
+        "rows": [
+            {
+                "id": 1,
+                "employeeId": "1001",
+                "employeeName": "张三",
+                "departmentId": "100",
+                "departmentName": "研发部",
+                "positionId": "1",
+                "positionName": "Java开发工程师",
+                "basicSalary": 5000.00,
+                "positionSalary": 3000.00,
+                "performanceSalary": 2000.00,
+                "subtotal": 10000.00,
+                "socialSecurity": 1000.00,
+                "remark": "备注信息",
+                "createTime": "2023-10-01 10:00:00"
+            },
+            // ... 其他数据
+        ]
+    }
+}</pre>
+    </div>
+
+    <!-- 查询人员工资详情 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method get">GET</span>
+            <span class="url">/employee-salary/{id}</span>
+        </h3>
+        <p>根据ID查询人员工资详情</p>
+        <p><span class="permission">权限要求: tool:employee-salary:query</span></p>
+        
+        <h4>路径参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>是</td>
+                <td>工资记录ID</td>
+            </tr>
+        </table>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功",
+    "data": {
+        "id": 1,
+        "employeeId": "1001",
+        "employeeName": "张三",
+        "departmentId": "100",
+        "departmentName": "研发部",
+        "positionId": "1",
+        "positionName": "Java开发工程师",
+        "basicSalary": 5000.00,
+        "positionSalary": 3000.00,
+        "performanceSalary": 2000.00,
+        "subtotal": 10000.00,
+        "socialSecurity": 1000.00,
+        "remark": "备注信息",
+        "createUser": "admin",
+        "createTime": "2023-10-01 10:00:00",
+        "updateUser": "admin",
+        "updateTime": "2023-10-01 10:00:00",
+        "delFlag": "0"
+    }
+}</pre>
+    </div>
+
+    <!-- 新增人员工资 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method post">POST</span>
+            <span class="url">/employee-salary</span>
+        </h3>
+        <p>新增人员工资记录</p>
+        <p><span class="permission">权限要求: tool:employee-salary:add</span></p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>employeeName</td>
+                <td>string</td>
+                <td>是</td>
+                <td>员工姓名</td>
+            </tr>
+            <tr>
+                <td>departmentName</td>
+                <td>string</td>
+                <td>是</td>
+                <td>部门名称</td>
+            </tr>
+            <tr>
+                <td>positionName</td>
+                <td>string</td>
+                <td>是</td>
+                <td>岗位名称</td>
+            </tr>
+            <tr>
+                <td>basicSalary</td>
+                <td>decimal</td>
+                <td>是</td>
+                <td>基本工资</td>
+            </tr>
+            <tr>
+                <td>positionSalary</td>
+                <td>decimal</td>
+                <td>是</td>
+                <td>岗位工资</td>
+            </tr>
+            <tr>
+                <td>performanceSalary</td>
+                <td>decimal</td>
+                <td>是</td>
+                <td>绩效工资</td>
+            </tr>
+            <tr>
+                <td>subtotal</td>
+                <td>decimal</td>
+                <td>是</td>
+                <td>小计</td>
+            </tr>
+            <tr>
+                <td>socialSecurity</td>
+                <td>decimal</td>
+                <td>是</td>
+                <td>社保</td>
+            </tr>
+            <tr>
+                <td>remark</td>
+                <td>string</td>
+                <td>否</td>
+                <td>备注</td>
+            </tr>
+        </table>
+        
+        <h4>请求示例</h4>
+        <pre>
+{
+    "employeeName": "李四",
+    "departmentName": "市场部",
+    "positionName": "销售经理",
+    "basicSalary": 6000.00,
+    "positionSalary": 4000.00,
+    "performanceSalary": 5000.00,
+    "subtotal": 15000.00,
+    "socialSecurity": 1500.00,
+    "remark": "优秀员工"
+}</pre>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功",
+    "data": {
+        "id": 2
+    }
+}</pre>
+    </div>
+
+    <!-- 修改人员工资 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method put">PUT</span>
+            <span class="url">/employee-salary</span>
+        </h3>
+        <p>修改人员工资记录</p>
+        <p><span class="permission">权限要求: tool:employee-salary:edit</span></p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>是</td>
+                <td>工资记录ID</td>
+            </tr>
+            <tr>
+                <td>employeeName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>员工姓名</td>
+            </tr>
+            <tr>
+                <td>departmentName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>部门名称</td>
+            </tr>
+            <tr>
+                <td>positionName</td>
+                <td>string</td>
+                <td>否</td>
+                <td>岗位名称</td>
+            </tr>
+            <tr>
+                <td>basicSalary</td>
+                <td>decimal</td>
+                <td>否</td>
+                <td>基本工资</td>
+            </tr>
+            <tr>
+                <td>positionSalary</td>
+                <td>decimal</td>
+                <td>否</td>
+                <td>岗位工资</td>
+            </tr>
+            <tr>
+                <td>performanceSalary</td>
+                <td>decimal</td>
+                <td>否</td>
+                <td>绩效工资</td>
+            </tr>
+            <tr>
+                <td>subtotal</td>
+                <td>decimal</td>
+                <td>否</td>
+                <td>小计</td>
+            </tr>
+            <tr>
+                <td>socialSecurity</td>
+                <td>decimal</td>
+                <td>否</td>
+                <td>社保</td>
+            </tr>
+            <tr>
+                <td>remark</td>
+                <td>string</td>
+                <td>否</td>
+                <td>备注</td>
+            </tr>
+        </table>
+        
+        <h4>请求示例</h4>
+        <pre>
+{
+    "id": 2,
+    "basicSalary": 7000.00,
+    "positionSalary": 4500.00,
+    "performanceSalary": 5500.00,
+    "subtotal": 17000.00,
+    "socialSecurity": 1700.00
+}</pre>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功"
+}</pre>
+    </div>
+
+    <!-- 删除人员工资 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method delete">DELETE</span>
+            <span class="url">/employee-salary/{ids}</span>
+        </h3>
+        <p>删除人员工资记录，支持批量删除</p>
+        <p><span class="permission">权限要求: tool:employee-salary:remove</span></p>
+        
+        <h4>路径参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>ids</td>
+                <td>string</td>
+                <td>是</td>
+                <td>工资记录ID，多个ID使用英文逗号分隔</td>
+            </tr>
+        </table>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功"
+}</pre>
+    </div>
+
+    <!-- 导出人员工资列表 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method post">POST</span>
+            <span class="url">/employee-salary/export</span>
+        </h3>
+        <p>导出人员工资数据到Excel</p>
+        <p><span class="permission">权限要求: tool:employee-salary:export</span></p>
+        
+        <h4>请求参数</h4>
+        <p>支持与查询列表相同的参数进行筛选导出</p>
+        
+        <h4>响应</h4>
+        <p>Excel文件流</p>
+    </div>
+
+    <!-- 获取导入模板 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method get">GET</span>
+            <span class="url">/employee-salary/importTemplate</span>
+        </h3>
+        <p>获取导入模板Excel</p>
+        <p><span class="permission">权限要求: tool:employee-salary:import</span></p>
+        
+        <h4>响应</h4>
+        <p>Excel模板文件流</p>
+    </div>
+
+    <!-- 导入数据 -->
+    <div class="endpoint">
+        <h3>
+            <span class="http-method post">POST</span>
+            <span class="url">/employee-salary/importData</span>
+        </h3>
+        <p>导入人员工资数据</p>
+        <p><span class="permission">权限要求: tool:employee-salary:import</span></p>
+        
+        <h4>请求参数</h4>
+        <table>
+            <tr>
+                <th>参数名</th>
+                <th>类型</th>
+                <th>是否必须</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>file</td>
+                <td>file</td>
+                <td>是</td>
+                <td>Excel文件，使用multipart/form-data方式提交</td>
+            </tr>
+        </table>
+        
+        <h4>响应示例</h4>
+        <pre>
+{
+    "code": 200,
+    "msg": "操作成功",
+    "data": "导入成功：10 条，失败：2 条，失败原因：&lt;br/&gt;第 3 行数据导入失败：未找到员工 [王五] 的ID&lt;br/&gt;第 7 行数据导入失败：未找到部门 [测试部] 的ID"
+}</pre>
+    </div>
+
+    <h2>数据字典</h2>
+    <h3>响应状态码</h3>
+    <table>
+        <tr>
+            <th>状态码</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td>200</td>
+            <td>操作成功</td>
+        </tr>
+        <tr>
+            <td>401</td>
+            <td>未授权</td>
+        </tr>
+        <tr>
+            <td>403</td>
+            <td>权限不足</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td>服务器内部错误</td>
+        </tr>
+    </table>
+
+    <h2>注意事项</h2>
+    <ul>
+        <li>所有接口都需要授权访问，请在请求头中携带Token信息</li>
+        <li>导入数据时，只需填写姓名、部门、岗位（无需填写ID），系统会自动查找对应的ID</li>
+        <li>如果无法找到对应的ID，导入会失败并给出详细的失败原因</li>
+        <li>导入功能支持模糊查询，能够查找最相似的名称匹配</li>
+    </ul>
+
+    <footer style="margin-top: 50px; border-top: 1px solid #eee; padding-top: 20px; text-align: center; color: #777;">
+        <p>Copyright © 2023 锐业科技 版权所有</p>
+    </footer>
+</body>
+</html> 

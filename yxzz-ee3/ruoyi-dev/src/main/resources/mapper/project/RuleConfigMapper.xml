@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.RuleConfigMapper">
+
+    <resultMap id="RuleConfigResult" type="com.ruoyi.dev.domain.RuleConfig">
+        <id property="id" column="id" />
+        <result property="ruleNo" column="rule_no" />
+        <result property="ruleName" column="rule_name" />
+        <result property="profitRatio" column="profit_ratio" />
+        <result property="costRatio" column="cost_ratio" />
+        <result property="status" column="status" />
+        <result property="createUser" column="create_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateUser" column="update_user" />
+        <result property="updateTime" column="update_time" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="selectRuleConfigVo">
+        select id, rule_no, rule_name, profit_ratio, cost_ratio, status, create_user, create_time, update_user, update_time, del_flag from rule_config
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="RuleConfigResult">
+        <include refid="selectRuleConfigVo" />
+        where id = #{id}
+    </select>
+
+    <select id="selectList" parameterType="com.ruoyi.dev.domain.RuleConfig" resultMap="RuleConfigResult">
+        <include refid="selectRuleConfigVo" />
+        where del_flag = '0'
+        <if test="ruleNo != null and ruleNo != ''">
+            AND rule_no like concat('%', #{ruleNo}, '%')
+        </if>
+        <if test="ruleName != null and ruleName != ''">
+            AND rule_name like concat('%', #{ruleName}, '%')
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.dev.domain.RuleConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into rule_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleNo != null and ruleNo != ''">rule_no,</if>
+            <if test="ruleName != null and ruleName != ''">rule_name,</if>
+            <if test="profitRatio != null">profit_ratio,</if>
+            <if test="costRatio != null">cost_ratio,</if>
+            <if test="status != null">status,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleNo != null and ruleNo != ''">#{ruleNo},</if>
+            <if test="ruleName != null and ruleName != ''">#{ruleName},</if>
+            <if test="profitRatio != null">#{profitRatio},</if>
+            <if test="costRatio != null">#{costRatio},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.ruoyi.dev.domain.RuleConfig">
+        update rule_config
+        <set>
+            <if test="ruleNo != null and ruleNo != ''">rule_no = #{ruleNo},</if>
+            <if test="ruleName != null and ruleName != ''">rule_name = #{ruleName},</if>
+            <if test="profitRatio != null">profit_ratio = #{profitRatio},</if>
+            <if test="costRatio != null">cost_ratio = #{costRatio},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        update rule_config set del_flag = '1' where id = #{id}
+    </delete>
+
+    <select id="selectLatestRuleByPrefix" parameterType="String" resultMap="RuleConfigResult">
+        <include refid="selectRuleConfigVo" />
+        where del_flag = '0' and rule_no like concat(#{prefix}, '%')
+        order by rule_no desc
+        limit 1
+    </select>
+
+</mapper>

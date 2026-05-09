@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectOperationLogMapper">
+    
+    <resultMap type="ProjectOperationLog" id="ProjectOperationLogResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="operationDesc"    column="operation_desc"    />
+        <result property="operationTarget"    column="operation_target"    />
+        <result property="operationTargetId"    column="operation_target_id"    />
+        <result property="operationResult"    column="operation_result"    />
+        <result property="errorMessage"    column="error_message"    />
+        <result property="ipAddress"    column="ip_address"    />
+        <result property="userAgent"    column="user_agent"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operationTime"    column="operation_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectProjectOperationLogVo">
+        select id, project_id, operation_type, operation_desc, operation_target, operation_target_id, operation_result, error_message, ip_address, user_agent, operator_id, operation_time, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time from project_operation_logs
+    </sql>
+
+    <select id="selectProjectOperationLogList" parameterType="ProjectOperationLog" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        <where>  
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operationDesc != null  and operationDesc != ''"> and operation_desc like concat('%', #{operationDesc}, '%')</if>
+            <if test="operationTarget != null  and operationTarget != ''"> and operation_target = #{operationTarget}</if>
+            <if test="operationTargetId != null "> and operation_target_id = #{operationTargetId}</if>
+            <if test="operationResult != null  and operationResult != ''"> and operation_result = #{operationResult}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="beginTime != null and beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(operation_time,'%y%m%d') &gt;= date_format(#{beginTime},'%y%m%d')
+            </if>
+            <if test="endTime != null and endTime != ''"><!-- 结束时间检索 -->
+                and date_format(operation_time,'%y%m%d') &lt;= date_format(#{endTime},'%y%m%d')
+            </if>
+            and del_flag = '0'
+        </where>
+        order by operation_time desc
+    </select>
+    
+    <select id="selectProjectOperationLogById" parameterType="Long" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectLogsByProjectId" parameterType="Long" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by operation_time desc
+    </select>
+
+    <select id="selectLogsByOperationType" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where project_id = #{projectId} and operation_type = #{operationType} and del_flag = '0'
+        order by operation_time desc
+    </select>
+
+    <select id="selectLogsByOperatorId" parameterType="Long" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where operator_id = #{operatorId} and del_flag = '0'
+        order by operation_time desc
+    </select>
+
+    <select id="selectRecentLogs" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by operation_time desc
+        limit #{limit}
+    </select>
+
+    <select id="selectLogsByTimeRange" resultMap="ProjectOperationLogResult">
+        <include refid="selectProjectOperationLogVo"/>
+        where project_id = #{projectId} 
+        and operation_time between #{startTime} and #{endTime}
+        and del_flag = '0'
+        order by operation_time desc
+    </select>
+
+    <select id="countLogsByProjectId" parameterType="Long" resultType="int">
+        select count(*) from project_operation_logs 
+        where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="countLogsByOperationType" resultType="int">
+        select count(*) from project_operation_logs 
+        where project_id = #{projectId} and operation_type = #{operationType} and del_flag = '0'
+    </select>
+
+    <select id="getOperationStats" parameterType="Long" resultType="java.util.Map">
+        select 
+            operation_type as operationType,
+            count(*) as count,
+            count(case when operation_result = 'success' then 1 end) as successCount,
+            count(case when operation_result = 'failed' then 1 end) as failedCount
+        from project_operation_logs 
+        where project_id = #{projectId} and del_flag = '0'
+        group by operation_type
+        order by count desc
+    </select>
+
+    <insert id="insertProjectOperationLog" parameterType="ProjectOperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into project_operation_logs
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="operationType != null and operationType != ''">operation_type,</if>
+            <if test="operationDesc != null and operationDesc != ''">operation_desc,</if>
+            <if test="operationTarget != null">operation_target,</if>
+            <if test="operationTargetId != null">operation_target_id,</if>
+            <if test="operationResult != null and operationResult != ''">operation_result,</if>
+            <if test="errorMessage != null">error_message,</if>
+            <if test="ipAddress != null">ip_address,</if>
+            <if test="userAgent != null">user_agent,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operationTime != null">operation_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="operationType != null and operationType != ''">#{operationType},</if>
+            <if test="operationDesc != null and operationDesc != ''">#{operationDesc},</if>
+            <if test="operationTarget != null">#{operationTarget},</if>
+            <if test="operationTargetId != null">#{operationTargetId},</if>
+            <if test="operationResult != null and operationResult != ''">#{operationResult},</if>
+            <if test="errorMessage != null">#{errorMessage},</if>
+            <if test="ipAddress != null">#{ipAddress},</if>
+            <if test="userAgent != null">#{userAgent},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operationTime != null">#{operationTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectOperationLog" parameterType="ProjectOperationLog">
+        update project_operation_logs
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="operationType != null and operationType != ''">operation_type = #{operationType},</if>
+            <if test="operationDesc != null and operationDesc != ''">operation_desc = #{operationDesc},</if>
+            <if test="operationTarget != null">operation_target = #{operationTarget},</if>
+            <if test="operationTargetId != null">operation_target_id = #{operationTargetId},</if>
+            <if test="operationResult != null and operationResult != ''">operation_result = #{operationResult},</if>
+            <if test="errorMessage != null">error_message = #{errorMessage},</if>
+            <if test="ipAddress != null">ip_address = #{ipAddress},</if>
+            <if test="userAgent != null">user_agent = #{userAgent},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operationTime != null">operation_time = #{operationTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectOperationLogById" parameterType="Long">
+        update project_operation_logs set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectOperationLogByIds" parameterType="String">
+        update project_operation_logs set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteLogsByProjectId" parameterType="Long">
+        update project_operation_logs set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+</mapper> 

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.CommunityFansMapper">
+
+    <update id="ensureFollowUserTable">
+        CREATE TABLE IF NOT EXISTS `user_follow` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `user_id` BIGINT NOT NULL,
+          `target_user_id` BIGINT NOT NULL,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY `uk_follow` (`user_id`, `target_user_id`),
+          KEY `idx_user` (`user_id`),
+          KEY `idx_target` (`target_user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureFollowUserColumnTarget">
+        ALTER TABLE `user_follow` ADD COLUMN `target_user_id` BIGINT NULL;
+    </update>
+
+    <update id="ensureFollowUserIndexTarget">
+        CREATE INDEX `idx_target` ON `user_follow` (`target_user_id`);
+    </update>
+
+    <insert id="insertFollow" parameterType="map">
+        INSERT IGNORE INTO user_follow (user_id, target_user_id, create_time)
+        VALUES (#{userId}, #{targetUserId}, NOW())
+    </insert>
+
+    <delete id="deleteFollow" parameterType="map">
+        DELETE FROM user_follow WHERE user_id = #{userId} AND target_user_id = #{targetUserId}
+    </delete>
+
+    <select id="selectFans" parameterType="map" resultType="java.util.Map">
+        SELECT
+          su.user_id AS id,
+          su.nick_name AS name,
+          su.avatar AS avatar,
+          DATE_FORMAT(uf.create_time, '%Y-%m-%d') AS followTime
+        FROM user_follow uf
+        LEFT JOIN sys_user su ON su.user_id = uf.user_id
+        WHERE uf.target_user_id = #{targetUserId}
+        <if test="params != null and params.dateFrom != null and params.dateFrom != ''">
+            AND DATE(uf.create_time) &gt;= #{params.dateFrom}
+        </if>
+        <if test="params != null and params.dateTo != null and params.dateTo != ''">
+            AND DATE(uf.create_time) &lt;= #{params.dateTo}
+        </if>
+        ORDER BY uf.create_time DESC
+    </select>
+
+    <select id="selectFollowing" parameterType="map" resultType="java.util.Map">
+        SELECT
+          su.user_id AS id,
+          su.nick_name AS name,
+          su.avatar AS avatar,
+          DATE_FORMAT(uf.create_time, '%Y-%m-%d') AS followTime
+        FROM user_follow uf
+        LEFT JOIN sys_user su ON su.user_id = uf.target_user_id
+        WHERE uf.user_id = #{userId}
+        ORDER BY uf.create_time DESC
+    </select>
+
+    <select id="selectStats" parameterType="long" resultType="java.util.Map">
+        SELECT
+          (SELECT COUNT(*) FROM user_follow WHERE target_user_id = #{userId}) AS totalFans,
+          (SELECT COUNT(*) FROM user_follow WHERE user_id = #{userId}) AS totalFollowing
+    </select>
+
+    <select id="countNewFans" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM user_follow WHERE target_user_id = #{userId} AND create_time &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)
+    </select>
+
+</mapper>

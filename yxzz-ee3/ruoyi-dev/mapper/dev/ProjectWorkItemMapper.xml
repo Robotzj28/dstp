@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectWorkItemMapper">
+    
+    <resultMap type="com.ruoyi.dev.domain.ProjectWorkItem" id="ProjectWorkItemResult">
+        <id property="id" column="id"/>
+        <result property="applicationId" column="application_id"/>
+        <result property="itemNo" column="item_no"/>
+        <result property="category" column="category"/>
+        <result property="module" column="module"/>
+        <result property="functionCategory" column="function_category"/>
+        <result property="functionDescription" column="function_description"/>
+        <result property="workload" column="workload"/>
+        <result property="assignedTo" column="assigned_to"/>
+        <result property="assignedUserId" column="assigned_user_id"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="departmentName" column="department_name"/>
+        <result property="positionId" column="position_id"/>
+        <result property="positionName" column="position_name"/>
+        <result property="estimatedStartDate" column="estimated_start_date"/>
+        <result property="estimatedEndDate" column="estimated_end_date"/>
+        <result property="actualStartDate" column="actual_start_date"/>
+        <result property="actualEndDate" column="actual_end_date"/>
+        <result property="status" column="status"/>
+        <result property="note" column="note"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUserId" column="create_user_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleteFlag" column="delete_flag"/>
+    </resultMap>
+    
+    <sql id="selectProjectWorkItemVo">
+        select id, application_id, item_no, category, module, 
+               function_category, function_description, workload, assigned_to, assigned_user_id, 
+               department_id, department_name, position_id, position_name, 
+               estimated_start_date, estimated_end_date, actual_start_date, actual_end_date, 
+               status, note, create_by, create_user_id, create_time, 
+               update_by, update_time, delete_flag
+        from project_work_item
+    </sql>
+    
+    <select id="selectProjectWorkItemList" parameterType="com.ruoyi.dev.domain.ProjectWorkItem" resultMap="ProjectWorkItemResult">
+        <include refid="selectProjectWorkItemVo"/>
+        <where>
+            <if test="applicationId != null">
+                AND application_id = #{applicationId}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="module != null and module != ''">
+                AND module like concat('%', #{module}, '%')
+            </if>
+            <if test="functionCategory != null and functionCategory != ''">
+                AND function_category = #{functionCategory}
+            </if>
+            <if test="functionDescription != null and functionDescription != ''">
+                AND function_description like concat('%', #{functionDescription}, '%')
+            </if>
+            <if test="assignedTo != null and assignedTo != ''">
+                AND assigned_to like concat('%', #{assignedTo}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="deleteFlag != null">
+                AND delete_flag = #{deleteFlag}
+            </if>
+        </where>
+        order by item_no asc
+    </select>
+    
+    <select id="selectProjectWorkItemById" parameterType="Long" resultMap="ProjectWorkItemResult">
+        <include refid="selectProjectWorkItemVo"/>
+        where id = #{id}
+    </select>
+    
+    <insert id="insertProjectWorkItem" parameterType="com.ruoyi.dev.domain.ProjectWorkItem" useGeneratedKeys="true" keyProperty="id">
+        insert into project_work_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">application_id,</if>
+            <if test="itemNo != null">item_no,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="module != null and module != ''">module,</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category,</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description,</if>
+            <if test="workload != null">workload,</if>
+            <if test="assignedTo != null and assignedTo != ''">assigned_to,</if>
+            <if test="assignedUserId != null and assignedUserId != ''">assigned_user_id,</if>
+            <if test="departmentId != null and departmentId != ''">department_id,</if>
+            <if test="departmentName != null and departmentName != ''">department_name,</if>
+            <if test="positionId != null and positionId != ''">position_id,</if>
+            <if test="positionName != null and positionName != ''">position_name,</if>
+            <if test="estimatedStartDate != null">estimated_start_date,</if>
+            <if test="estimatedEndDate != null">estimated_end_date,</if>
+            <if test="actualStartDate != null">actual_start_date,</if>
+            <if test="actualEndDate != null">actual_end_date,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="note != null and note != ''">note,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUserId != null and createUserId != ''">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="deleteFlag != null">delete_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applicationId != null">#{applicationId},</if>
+            <if test="itemNo != null">#{itemNo},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="module != null and module != ''">#{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">#{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">#{functionDescription},</if>
+            <if test="workload != null">#{workload},</if>
+            <if test="assignedTo != null and assignedTo != ''">#{assignedTo},</if>
+            <if test="assignedUserId != null and assignedUserId != ''">#{assignedUserId},</if>
+            <if test="departmentId != null and departmentId != ''">#{departmentId},</if>
+            <if test="departmentName != null and departmentName != ''">#{departmentName},</if>
+            <if test="positionId != null and positionId != ''">#{positionId},</if>
+            <if test="positionName != null and positionName != ''">#{positionName},</if>
+            <if test="estimatedStartDate != null">#{estimatedStartDate},</if>
+            <if test="estimatedEndDate != null">#{estimatedEndDate},</if>
+            <if test="actualStartDate != null">#{actualStartDate},</if>
+            <if test="actualEndDate != null">#{actualEndDate},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="note != null and note != ''">#{note},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUserId != null and createUserId != ''">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deleteFlag != null">#{deleteFlag},</if>
+        </trim>
+    </insert>
+    
+    <update id="updateProjectWorkItem" parameterType="com.ruoyi.dev.domain.ProjectWorkItem">
+        update project_work_item
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="itemNo != null">item_no = #{itemNo},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="module != null and module != ''">module = #{module},</if>
+            <if test="functionCategory != null and functionCategory != ''">function_category = #{functionCategory},</if>
+            <if test="functionDescription != null and functionDescription != ''">function_description = #{functionDescription},</if>
+            <if test="workload != null">workload = #{workload},</if>
+            <if test="assignedTo != null and assignedTo != ''">assigned_to = #{assignedTo},</if>
+            <if test="assignedUserId != null and assignedUserId != ''">assigned_user_id = #{assignedUserId},</if>
+            <if test="departmentId != null and departmentId != ''">department_id = #{departmentId},</if>
+            <if test="departmentName != null and departmentName != ''">department_name = #{departmentName},</if>
+            <if test="positionId != null and positionId != ''">position_id = #{positionId},</if>
+            <if test="positionName != null and positionName != ''">position_name = #{positionName},</if>
+            <if test="estimatedStartDate != null">estimated_start_date = #{estimatedStartDate},</if>
+            <if test="estimatedEndDate != null">estimated_end_date = #{estimatedEndDate},</if>
+            <if test="actualStartDate != null">actual_start_date = #{actualStartDate},</if>
+            <if test="actualEndDate != null">actual_end_date = #{actualEndDate},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="note != null and note != ''">note = #{note},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="deleteFlag != null">delete_flag = #{deleteFlag},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <delete id="deleteProjectWorkItemById" parameterType="Long">
+        delete from project_work_item where id = #{id}
+    </delete>
+    
+    <delete id="deleteProjectWorkItemByIds" parameterType="Long[]">
+        delete from project_work_item where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <update id="updateWorkItemStatusBatch" parameterType="map">
+        update project_work_item
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 根据立项申请ID查询工作项列表 -->
+    <select id="selectWorkItemsByApplicationId" parameterType="Long" resultMap="ProjectWorkItemResult">
+        <include refid="selectProjectWorkItemVo"/>
+        where application_id = #{applicationId}
+        and delete_flag = '0'
+        order by item_no asc
+    </select>
+
+    <!-- 批量新增工作项 -->
+    <insert id="batchInsertWorkItems" parameterType="java.util.List">
+        insert into project_work_item
+        (application_id, item_no, category, module, function_category, function_description, workload,
+        assigned_to, assigned_user_id, department_id, department_name, position_id, position_name,
+        estimated_start_date, estimated_end_date, status, note, create_by, create_user_id, create_time,
+        update_by, update_time, delete_flag)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.applicationId},
+            #{item.itemNo},
+            #{item.category},
+            #{item.module},
+            #{item.functionCategory},
+            #{item.functionDescription},
+            #{item.workload},
+            #{item.assignedTo},
+            #{item.assignedUserId},
+            #{item.departmentId},
+            #{item.departmentName},
+            #{item.positionId},
+            #{item.positionName},
+            #{item.estimatedStartDate},
+            #{item.estimatedEndDate},
+            #{item.status},
+            #{item.note},
+            #{item.createBy},
+            #{item.createUserId},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.deleteFlag}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据立项申请ID删除工作项 -->
+    <delete id="deleteWorkItemsByApplicationId" parameterType="Long">
+        delete from project_work_item where application_id = #{applicationId}
+    </delete>
+
+    <!-- 根据立项申请ID获取项目信息 -->
+    <select id="selectProjectInfoByApplicationId" parameterType="Long" resultType="java.util.Map">
+        select
+        p.id as projectId,
+        p.project_name as projectName,
+        p.project_type as projectType,
+        p.total_budget as totalBudget,
+        p.start_date as startDate,
+        p.end_date as endDate
+        from project_application p
+        where p.id = #{applicationId}
+        and p.del_flag = '0'
+    </select>
+</mapper>

@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.CommunityQAMapper">
+
+    <!-- 问题列表查询（支持筛选/搜索/排序） -->
+    <select id="selectQuestions" parameterType="map" resultType="java.util.Map">
+        SELECT
+            q.id,
+            q.title,
+            q.description,
+            q.reward,
+            q.status,
+            q.is_hot AS isHot,
+            DATE_FORMAT(q.create_time, '%Y-%m-%d') AS publishTime,
+            q.create_time AS createdAt,
+            q.view_count AS viewCount,
+            IFNULL(ac.answer_count, 0) AS answerCount,
+            IFNULL(fc.follow_count, 0) AS followCount,
+            su.user_id AS askerId,
+            su.nick_name AS askerName,
+            su.avatar AS askerAvatar,
+            GROUP_CONCAT(DISTINCT qt.tag_name ORDER BY qt.tag_name SEPARATOR ',') AS tagsStr
+        FROM qa_question q
+        LEFT JOIN sys_user su ON su.user_id = q.asker_id
+        LEFT JOIN (
+            SELECT question_id, COUNT(*) AS answer_count
+            FROM qa_answer
+            WHERE del_flag = '0'
+            GROUP BY question_id
+        ) ac ON ac.question_id = q.id
+        LEFT JOIN (
+            SELECT question_id, COUNT(*) AS follow_count
+            FROM qa_question_follow
+            GROUP BY question_id
+        ) fc ON fc.question_id = q.id
+        LEFT JOIN qa_question_tag qt ON qt.question_id = q.id
+        WHERE q.del_flag = '0'
+        <if test="params != null and params.keyword != null and params.keyword != ''">
+            AND (q.title LIKE CONCAT('%', #{params.keyword}, '%') OR q.description LIKE CONCAT('%', #{params.keyword}, '%'))
+        </if>
+        <if test="params != null and params.status != null and params.status != ''">
+            AND q.status = #{params.status}
+        </if>
+        <if test="params != null and params.domain != null and params.domain != ''">
+            AND q.domain = #{params.domain}
+        </if>
+        <if test="params != null and params.rewardMin != null">
+            AND q.reward &gt;= #{params.rewardMin}
+        </if>
+        <if test="params != null and params.rewardMax != null">
+            AND q.reward &lt;= #{params.rewardMax}
+        </if>
+        <if test="params != null and params.dateFrom != null and params.dateFrom != ''">
+            AND DATE(q.create_time) &gt;= #{params.dateFrom}
+        </if>
+        <if test="params != null and params.dateTo != null and params.dateTo != ''">
+            AND DATE(q.create_time) &lt;= #{params.dateTo}
+        </if>
+        GROUP BY q.id
+        <choose>
+            <when test="params != null and params.sortBy == 'reward'"> ORDER BY q.reward DESC </when>
+            <when test="params != null and params.sortBy == 'follow'"> ORDER BY fc.follow_count DESC </when>
+            <when test="params != null and params.sortBy == 'view'"> ORDER BY q.view_count DESC </when>
+            <otherwise> ORDER BY q.create_time DESC </otherwise>
+        </choose>
+    </select>
+
+    <!-- 问题详情查询 -->
+    <select id="selectQuestionDetail" parameterType="long" resultType="java.util.Map">
+        SELECT
+            q.id,
+            q.title,
+            q.description,
+            q.create_time AS createdAt,
+            q.view_count AS viewCount,
+            IFNULL(ac.answer_count, 0) AS answerCount,
+            IFNULL(fc.follow_count, 0) AS followCount,
+            su.user_id AS askerId,
+            su.nick_name AS askerName,
+            su.avatar AS askerAvatar,
+            GROUP_CONCAT(DISTINCT qt.tag_name ORDER BY qt.tag_name SEPARATOR ',') AS tagsStr
+        FROM qa_question q
+        LEFT JOIN sys_user su ON su.user_id = q.asker_id
+        LEFT JOIN (
+            SELECT question_id, COUNT(*) AS answer_count
+            FROM qa_answer
+            WHERE del_flag = '0'
+            GROUP BY question_id
+        ) ac ON ac.question_id = q.id
+        LEFT JOIN (
+            SELECT question_id, COUNT(*) AS follow_count
+            FROM qa_question_follow
+            GROUP BY question_id
+        ) fc ON fc.question_id = q.id
+        LEFT JOIN qa_question_tag qt ON qt.question_id = q.id
+        WHERE q.id = #{id}
+        GROUP BY q.id
+    </select>
+
+    <!-- 回答列表查询（支持排序） -->
+    <select id="selectAnswers" parameterType="map" resultType="java.util.Map">
+        SELECT
+            a.id,
+            a.question_id,
+            a.content,
+            a.upvotes,
+            a.downvotes,
+            a.is_best AS isBest,
+            a.create_time AS createdAt,
+            su.user_id AS authorId,
+            su.nick_name AS authorName,
+            su.avatar AS authorAvatar
+        FROM qa_answer a
+        LEFT JOIN sys_user su ON su.user_id = a.user_id
+        WHERE a.del_flag = '0' AND a.question_id = #{questionId}
+        <choose>
+            <when test="params != null and params.sortBy == 'time'"> ORDER BY a.create_time DESC </when>
+            <when test="params != null and params.sortBy == 'likes'"> ORDER BY (a.upvotes - a.downvotes) DESC </when>
+            <otherwise> ORDER BY a.is_best DESC, (a.upvotes - a.downvotes) DESC, a.create_time DESC </otherwise>
+        </choose>
+    </select>
+
+    <!-- 创建问题（提问） -->
+    <insert id="insertQuestion" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO qa_question (
+            title,
+            description,
+            reward,
+            status,
+            is_hot,
+            domain,
+            asker_id,
+            view_count,
+            create_time,
+            update_time,
+            del_flag
+        ) VALUES (
+            #{title},
+            #{description},
+            #{reward},
+            'pending',
+            0,
+            #{domain},
+            #{askerId},
+            0,
+            NOW(),
+            NOW(),
+            '0'
+        )
+    </insert>
+
+    <!-- 插入问题标签 -->
+    <insert id="insertQuestionTag" parameterType="map">
+        INSERT INTO qa_question_tag (question_id, tag_name, create_time)
+        VALUES (#{questionId}, #{tag}, NOW())
+    </insert>
+
+    <!-- 插入问题图片（可选） -->
+    <insert id="insertQuestionImage" parameterType="map">
+        INSERT INTO qa_question_image (question_id, url, create_time)
+        VALUES (#{questionId}, #{url}, NOW())
+    </insert>
+
+    <!-- 提交回答 -->
+    <insert id="insertAnswer" parameterType="map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO qa_answer (
+            question_id,
+            user_id,
+            content,
+            upvotes,
+            downvotes,
+            is_best,
+            create_time,
+            update_time,
+            del_flag
+        ) VALUES (
+            #{questionId},
+            #{userId},
+            #{content},
+            0,
+            0,
+            0,
+            NOW(),
+            NOW(),
+            '0'
+        )
+    </insert>
+
+    <insert id="insertAnswerImage" parameterType="map">
+        INSERT INTO qa_answer_image (answer_id, url, create_time)
+        VALUES (#{answerId}, #{url}, NOW())
+    </insert>
+
+    <!-- 关注/取消关注 -->
+    <insert id="insertFollow" parameterType="map">
+        INSERT IGNORE INTO qa_question_follow (question_id, user_id, create_time)
+        VALUES (#{questionId}, #{userId}, NOW())
+    </insert>
+
+    <delete id="deleteFollow" parameterType="map">
+        DELETE FROM qa_question_follow WHERE question_id = #{questionId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 收藏/取消收藏 -->
+    <update id="ensureFavoriteTable">
+        CREATE TABLE IF NOT EXISTS `qa_question_favorite` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `question_id` BIGINT NOT NULL,
+          `user_id` BIGINT NOT NULL,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY `uk_q_fav` (`question_id`, `user_id`),
+          KEY `idx_qid` (`question_id`),
+          KEY `idx_user` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <insert id="insertFavorite" parameterType="map">
+        INSERT IGNORE INTO qa_question_favorite (question_id, user_id, create_time)
+        VALUES (#{questionId}, #{userId}, NOW())
+    </insert>
+
+    <delete id="deleteFavorite" parameterType="map">
+        DELETE FROM qa_question_favorite WHERE question_id = #{questionId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 浏览次数+1 -->
+    <update id="incView" parameterType="long">
+        UPDATE qa_question SET view_count = view_count + 1 WHERE id = #{questionId}
+    </update>
+
+    <!-- 更新问题状态 -->
+    <update id="updateQuestionStatus" parameterType="map">
+        UPDATE qa_question SET status = #{status}, update_time = NOW() WHERE id = #{questionId}
+    </update>
+
+    <!-- DDL：确保表存在（按需执行） -->
+    <update id="ensureQuestionTable">
+        CREATE TABLE IF NOT EXISTS `qa_question` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `asker_id` BIGINT NOT NULL,
+          `title` VARCHAR(255) NOT NULL,
+          `description` TEXT NULL,
+          `domain` VARCHAR(32) NULL,
+          `reward` INT DEFAULT 0,
+          `status` VARCHAR(16) NOT NULL DEFAULT 'pending',
+          `is_hot` TINYINT(1) NOT NULL DEFAULT 0,
+          `view_count` BIGINT NOT NULL DEFAULT 0,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+          KEY `idx_asker` (`asker_id`),
+          KEY `idx_status` (`status`),
+          KEY `idx_domain` (`domain`),
+          KEY `idx_create_time` (`create_time`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureQuestionTagTable">
+        CREATE TABLE IF NOT EXISTS `qa_question_tag` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `question_id` BIGINT NOT NULL,
+          `tag_name` VARCHAR(64) NOT NULL,
+          UNIQUE KEY `uk_q_tag` (`question_id`, `tag_name`),
+          KEY `idx_qid` (`question_id`),
+          KEY `idx_tag` (`tag_name`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureQuestionImageTable">
+        CREATE TABLE IF NOT EXISTS `qa_question_image` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `question_id` BIGINT NOT NULL,
+          `url` VARCHAR(255) NOT NULL,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          KEY `idx_qid` (`question_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureAnswerTable">
+        CREATE TABLE IF NOT EXISTS `qa_answer` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `question_id` BIGINT NOT NULL,
+          `user_id` BIGINT NOT NULL,
+          `content` MEDIUMTEXT NOT NULL,
+          `upvotes` INT NOT NULL DEFAULT 0,
+          `downvotes` INT NOT NULL DEFAULT 0,
+          `is_best` TINYINT(1) NOT NULL DEFAULT 0,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+          KEY `idx_qid` (`question_id`),
+          KEY `idx_user` (`user_id`),
+          KEY `idx_best` (`is_best`),
+          KEY `idx_create_time` (`create_time`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureQuestionFollowTable">
+        CREATE TABLE IF NOT EXISTS `qa_question_follow` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `question_id` BIGINT NOT NULL,
+          `user_id` BIGINT NOT NULL,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY `uk_q_follow` (`question_id`, `user_id`),
+          KEY `idx_qid` (`question_id`),
+          KEY `idx_user` (`user_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+
+    <update id="ensureAnswerImageTable">
+        CREATE TABLE IF NOT EXISTS `qa_answer_image` (
+          `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+          `answer_id` BIGINT NOT NULL,
+          `url` VARCHAR(255) NOT NULL,
+          `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          KEY `idx_aid` (`answer_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    </update>
+</mapper>

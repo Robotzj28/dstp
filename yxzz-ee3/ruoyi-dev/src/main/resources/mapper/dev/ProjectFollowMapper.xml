@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.dev.mapper.ProjectFollowMapper">
+    
+    <resultMap type="ProjectFollow" id="ProjectFollowResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="followTime"    column="follow_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUserId"    column="create_user_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUserId"    column="update_user_id"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectProjectFollowVo">
+        select id, project_id, user_id, follow_time, del_flag, create_by, create_user_id, create_time, update_by, update_user_id, update_time from project_follows
+    </sql>
+
+    <select id="selectProjectFollowList" parameterType="ProjectFollow" resultMap="ProjectFollowResult">
+        <include refid="selectProjectFollowVo"/>
+        <where>  
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="followTime != null "> and follow_time = #{followTime}</if>
+            and del_flag = '0'
+        </where>
+        order by follow_time desc
+    </select>
+    
+    <select id="selectProjectFollowById" parameterType="Long" resultMap="ProjectFollowResult">
+        <include refid="selectProjectFollowVo"/>
+        where id = #{id} and del_flag = '0'
+    </select>
+
+    <select id="selectFollowsByProjectId" parameterType="Long" resultMap="ProjectFollowResult">
+        <include refid="selectProjectFollowVo"/>
+        where project_id = #{projectId} and del_flag = '0'
+        order by follow_time desc
+    </select>
+
+    <select id="selectFollowsByUserId" parameterType="Long" resultMap="ProjectFollowResult">
+        <include refid="selectProjectFollowVo"/>
+        where user_id = #{userId} and del_flag = '0'
+        order by follow_time desc
+    </select>
+
+    <!-- Align with interface: selectFollowByProjectIdAndUserId -->
+    <select id="selectFollowByProjectIdAndUserId" resultMap="ProjectFollowResult">
+        <include refid="selectProjectFollowVo"/>
+        where project_id = #{projectId} and user_id = #{userId} and del_flag = '0'
+        limit 1
+    </select>
+
+    <!-- Align with interface: checkFollowExists returns count(int) -->
+    <select id="checkFollowExists" resultType="int">
+        select count(*) from project_follows 
+        where project_id = #{projectId} and user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <select id="countFollowsByProjectId" parameterType="Long" resultType="int">
+        select count(*) from project_follows 
+        where project_id = #{projectId} and del_flag = '0'
+    </select>
+
+    <select id="countFollowsByUserId" parameterType="Long" resultType="int">
+        select count(*) from project_follows 
+        where user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <insert id="insertProjectFollow" parameterType="ProjectFollow" useGeneratedKeys="true" keyProperty="id">
+        insert into project_follows
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="followTime != null">follow_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUserId != null">create_user_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUserId != null">update_user_id,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="followTime != null">#{followTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUserId != null">#{createUserId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUserId != null">#{updateUserId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectFollow" parameterType="ProjectFollow">
+        update project_follows
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="followTime != null">follow_time = #{followTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUserId != null">update_user_id = #{updateUserId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectFollowById" parameterType="Long">
+        update project_follows set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectFollowByIds" parameterType="String">
+        update project_follows set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteFollowsByProjectId" parameterType="Long">
+        update project_follows set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+    <!-- Align with interface: deleteByProjectIdAndUserId -->
+    <delete id="deleteByProjectIdAndUserId">
+        update project_follows set del_flag = '2', update_time = now()
+        where project_id = #{projectId} and user_id = #{userId} and del_flag = '0'
+    </delete>
+
+    <!-- Reactivate a soft-deleted follow record if exists -->
+    <update id="reactivateByProjectIdAndUserId">
+        update project_follows 
+        set del_flag = '0', follow_time = now(), update_time = now()
+        where project_id = #{projectId} and user_id = #{userId} and del_flag = '2'
+    </update>
+
+</mapper> 
